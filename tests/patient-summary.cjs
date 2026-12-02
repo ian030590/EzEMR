@@ -27,7 +27,7 @@ const output = path.resolve(__dirname, '../.tmp/verification/patient-summary');
       const origin = panel.getBoundingClientRect();
       const box = node => {
         const r = node.getBoundingClientRect();
-        return { x: r.x - origin.x, y: r.y - origin.y, bottom: r.bottom - origin.y, right: r.right - origin.x, height: node.offsetHeight, width: r.width };
+        return { x: r.x - origin.x, y: r.y - origin.y, bottom: r.bottom - origin.y, right: r.right - origin.x, height: r.height, width: r.width };
       };
       const style = node => {
         const css = getComputedStyle(node);
@@ -69,7 +69,7 @@ const output = path.resolve(__dirname, '../.tmp/verification/patient-summary');
             if ([1920, 1280, 320].includes(width) && state[0] === state[1]) await page.locator('.client-summary').screenshot({ path: path.join(output, `${tag}.png`) });
             const layout = await inspect();
             if (width >= 1280) {
-              assert.ok(Math.abs((layout.identity.y + layout.identity.height / 2) - (layout.demographics.y + layout.demographics.height / 2)) < 1, `${tag}: demographics align with the name`);
+              assert.ok(Math.abs(layout.identity.y - layout.demographics.y) < 1, `${tag}: demographics align with the name`);
               assert.ok(layout.demographics.x >= layout.identity.right, `${tag}: demographics use the space beside the name`);
             }
             baseline ||= layout;
@@ -81,13 +81,13 @@ const output = path.resolve(__dirname, '../.tmp/verification/patient-summary');
               if (index) {
                 const previous = layout.details[index - 1];
                 if (width >= 700) {
-                  assert.ok(Math.abs(detail.y - previous.y) < 1 && Math.abs(detail.width - previous.width) < 1, `${tag}: disclosures use two equal columns aligned at the top`);
+                  assert.ok(Math.abs(detail.summary.y - previous.summary.y) < 1 && Math.abs(detail.width - previous.width) < 1, `${tag}: disclosures use two equal columns aligned at the top`);
                   assert.ok(detail.x >= previous.right, `${tag}: the disclosure columns do not overlap`);
                 } else assert.ok(detail.summary.y >= previous.bottom - 1, `${tag}: medical history follows the background vertically`);
               }
             }
             assert.ok(Math.abs(layout.stats.y - baseline.stats.y) < 1, `${tag}: opening history does not move the statistics`);
-            assert.ok(Math.abs(layout.details[0].y - baseline.details[0].y) < 1, `${tag}: the first disclosure stays in place`);
+            assert.ok(Math.abs(layout.details[0].summary.y - baseline.details[0].summary.y) < 1, `${tag}: the first disclosure stays in place`);
             assert.ok(layout.text.every(text => text.font === layout.text[0].font && text.size === layout.text[0].size && text.lineHeight === layout.text[0].lineHeight), `${tag}: diagnosis, facts and medical history share one body type style: ${JSON.stringify(layout.text)}`);
             assert.ok(layout.labels.every(label => label.color === layout.labels[0].color && label.weight === layout.labels[0].weight), `${tag}: field and disclosure labels share one color and weight`);
             assert.ok(layout.paragraphs.every(p => p.topMargin === '0px' && p.bottomMargin === '0px' && Math.abs(p.x - p.columnX) < 1), `${tag}: medical paragraphs align within their disclosure column with controlled spacing`);
@@ -97,7 +97,7 @@ const output = path.resolve(__dirname, '../.tmp/verification/patient-summary');
           const summary = page.locator('.medical-history > summary');
           await page.keyboard.press('Tab');
           await summary.focus();
-          assert.ok(await summary.evaluate(node => getComputedStyle(node).boxShadow !== 'none'), 'Keyboard focus remains visible');
+          assert.ok(await summary.evaluate(node => getComputedStyle(node).outlineStyle !== 'none'), 'Keyboard focus remains visible');
           await page.keyboard.press('Enter');
           assert.equal(await page.locator('.medical-history').evaluate(node => node.open), false);
           await page.keyboard.press('Space');

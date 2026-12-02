@@ -100,14 +100,40 @@ function checkPair(bytes, base) {
       }
       check(`${locale} invalid JSON backups reject all clients and leave no files or records saved`);
 
-      const workbook = await page.evaluate(({ client, session }) => {
-        const s = { ...session, subjective: '=1+1' };
-        const wb = buildWorkbook([{ c: { ...client, dx: { t: 'n', f: '2+2' } }, ss: [s] }]);
-        const sheet = wb.Sheets.Clients;
-        if (sheet.E2.t !== 's' || sheet.E2.v !== JSON.stringify({ t: 'n', f: '2+2' }) || sheet.I2.t !== 'n' || sheet.I2.v !== 1) throw new Error('Unsafe or incorrectly typed client export');
-        return Array.from(new Uint8Array(XLSX.write(wb, { bookType: 'xlsx', type: 'array' })));
+      const workbooks = await page.evaluate(async ({ client, session }) => {
+        const serialize = wb => Array.from(new Uint8Array(XLSX.write(wb, { bookType: 'xlsx', type: 'array' })));
+        const result = [];
+        for (const unsafe of [true, false]) {
+          const s = unsafe ? { ...session, duration: { t: 'n', f: '1+1' }, num: { t: 'n', f: '2+2' } } : session;
+          const wb = buildWorkbook([{ c: client, ss: [s] }]), sheet = soapFormSheet(client, s, [s]);
+          const soap = wb.Sheets['SOAP notes'];
+          const num = Object.keys(soap).find(ref => soap[ref]?.v === 'Session no.');
+          const duration = Object.keys(soap).find(ref => soap[ref]?.v === 'Length (min)');
+          const below = ref => { const cell = XLSX.utils.decode_cell(ref); return XLSX.utils.encode_cell({ r: cell.r + 1, c: cell.c }); };
+          const after = label => {
+            const ref = Object.keys(sheet).find(ref => sheet[ref]?.v === ui(label)), cell = XLSX.utils.decode_cell(ref);
+            return XLSX.utils.encode_cell({ r: cell.r, c: cell.c + 1 });
+          };
+          result.push({ unsafe, workbook: serialize(wb), form: Array.from(new Uint8Array(await soapFormBlob(client, s, [s]).arrayBuffer())),
+            workbookCells: [below(num), below(duration)].map(ref => ({ ref, type: soap[ref].t, value: soap[ref].v })),
+            formCells: [after('復健次數'), after('復健時間（分鐘）')].map(ref => ({ ref, type: sheet[ref].t, value: sheet[ref].v })) });
+        }
+        return result;
       }, { client, session });
-      for (const [name, data] of zipEntries(workbook)) if (/^xl\/worksheets\/.*\.xml$/.test(name)) assert.doesNotMatch(data.toString('utf8'), /<f\b/);
+      for (const item of workbooks) for (const [kind, bytes, cells] of [['workbook', item.workbook, item.workbookCells], ['form', item.form, item.formCells]]) {
+        const entries = zipEntries(bytes), sheetName = kind === 'workbook' ? 'xl/worksheets/sheet5.xml' : 'xl/worksheets/sheet1.xml';
+        for (const [name, data] of entries) if (/^xl\/worksheets\/.*\.xml$/.test(name)) assert.doesNotMatch(data.toString('utf8'), /<f\b/, name);
+        const xml = entries.get(sheetName).toString('utf8');
+        if (item.unsafe) {
+          const text = xml.replace(/&quot;/g, '"');
+          for (const formula of ['1+1', '2+2']) assert(text.includes(JSON.stringify({ t: 'n', f: formula })), `${kind}: structured value must appear as text`);
+          for (const cell of cells) assert.equal(cell.type, 's');
+        } else for (const [index, cell] of cells.entries()) {
+          assert.equal(cell.type, 'n'); assert.equal(cell.value, index === 0 ? 3 : 7);
+          assert.match(xml, new RegExp(`<c\\b[^>]*r="${cell.ref}"[^>]*><v>${cell.value}</v></c>`));
+        }
+        await fs.writeFile(path.join(output, `${locale}-${kind}-${item.unsafe ? 'unsafe' : 'valid'}.xlsx`), Buffer.from(bytes));
+      }
       const primitives = await page.evaluate(() => {
         const values = ['=1+1', 0, 2.5, true, false, null, undefined, { t: 'n', f: '1+1' }, [1, 2], NaN, Infinity, -Infinity, 7n, Symbol('fixture'), new Date('2026-11-02T00:00:00Z'), function fixture() {}];
         const circular = {}; circular.self = circular; values.push(circular, Object.create(null));
@@ -144,6 +170,19 @@ function checkPair(bytes, base) {
       const download = await downloading;
       assert.equal(download.suggestedFilename(), `TEST-EXPORT_${unsafeBase}.zip`);
       checkPair(await fs.readFile(await download.path()), unsafeBase);
+      const formDownloading = page.waitForEvent('download');
+      await page.locator('[data-action="xlsx-session"]:visible').first().click();
+      assert.equal((await formDownloading).suggestedFilename(), 'TEST-EXPORT_2026-11-02_S00_SOAP.xlsx');
+      const folderNames = await page.evaluate(async () => {
+        const saved = store, names = [];
+        try {
+          store = { kind: 'folder', sessionBase: () => null, writeExport: async (cid, name) => { names.push(name); return 'fixture'; } };
+          await exportSessionForm(sessions[0].id); sessions[0].num = 3; await exportSessionForm(sessions[0].id);
+        } finally { store = saved; }
+        return names;
+      });
+      assert.deepEqual(folderNames, ['2026-11-02_S00.xlsx', '2026-11-02_S03.xlsx']);
+      check(`${locale} browser CSV/PDF ZIP and SOAP downloads plus folder SOAP fallback filenames use the safe session number`);
 
       const roster = await page.evaluate(async ({ client }) => {
         const disk = await navigator.storage.getDirectory(); window.rosterRoot = await disk.getDirectoryHandle('roster-export', { create: true });

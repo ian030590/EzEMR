@@ -6,6 +6,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const { appPath } = require('./lib/app.cjs');
+const { completeTraining } = require('./training-modal.cjs');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, '.tmp', 'verification', 'offline-privacy');
 const outbound = /^(?:https?|wss?):/i;
@@ -129,7 +130,15 @@ function zipEntries(bytes) {
       await action('edit-client').click(); await page.locator('#cf-name').fill('Synthetic private patient edited');
       await page.locator('#cForm [type="submit"]').click(); await page.waitForSelector('#cForm', { state: 'detached' });
       await action('new-session').click(); await page.locator('#s-subj').fill('Synthetic private clinical note ' + sentinel);
-      await page.locator('#s-plan').fill(sentinel);
+      await page.locator('#tx-ocular-on').check();
+      await page.locator('#tx-ocular-acts [data-act="EyeDot Trainer"]').check();
+      const modeHelp = page.locator('#eyeDotRecords [data-help]').first(); await modeHelp.focus();
+      const modeTip = page.locator('#' + await modeHelp.getAttribute('aria-describedby'));
+      assert.match(await modeTip.innerText(), /https:\/\/eyedottrainer.com\/#modes/);
+      assert.equal(await modeTip.locator('a').count(), 0, 'Documentation is local text, not an external navigation');
+      await page.keyboard.press('Escape'); assert.equal(await modeTip.isVisible(), false);
+      await completeTraining(page);
+      await page.locator('#tx-ocular-on').uncheck();
       const zip = await download(() => action('save-session').click()); await page.waitForSelector('.sess');
       assert.match(zip.name, /\.zip$/); const entries = zipEntries(zip.bytes);
       const csv = [...entries].find(([name]) => name.endsWith('.csv')), pdf = [...entries].find(([name]) => name.endsWith('.pdf'));

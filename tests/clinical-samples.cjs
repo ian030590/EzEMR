@@ -120,11 +120,95 @@ const output = path.join(root, '.tmp', 'verification', 'clinical-samples', proce
     for (const sample of samples) {
       await page.locator('#clientSearch').fill(sample.ref); await page.locator(`.client-btn[data-id="${sample.id}"]`).click();
       await page.waitForSelector('#patientDashboard');
-      assert.equal(await page.locator('#patientDashboard .soap-cell').count(), 4);
+      if (['sci', 'orthopedic'].includes(sample.key)) {
+        const summary = page.locator('#dashboardTolerability');
+        assert.match(await summary.innerText(), /疼痛/);
+        assert.match(await summary.innerText(), /3/); assert.match(await summary.innerText(), /4/);
+        assert.doesNotMatch(await page.locator('#patientDashboard').innerText(), /尚未填寫症狀評分/);
+        await choose('en');
+        assert.equal(await page.locator('.dashboard-score-head h4').evaluate(node => { const label = node.cloneNode(true); label.querySelectorAll('.help').forEach(help => help.remove()); return label.textContent; }), 'Symptoms and tolerability');
+        assert.match(await summary.innerText(), /Pain/);
+      }
+      await choose('zh-TW'); await screenshot(sample.key + '-dashboard-zh-1440');
+      assert.doesNotMatch(await page.locator('#clinicalMap').innerText(), /工具／流程／計分規則／測試條件/);
+      assert.ok(await page.locator('#clinicalMap').innerText().then(text => text.length) < 1600, 'Dashboard evidence summarises measurements without repeating the full protocol');
       await page.locator('#tab-sessions').click(); assert.equal(await page.locator('.sess').count(), sample.records);
       await page.locator('#tab-outcomes').click();
-      assert.equal(await page.locator('.soap-timeline tbody tr').count(), sample.records);
+      const panels = await page.locator('#tabBody > .panel').evaluateAll(nodes => nodes.map(node => ({ title: node.querySelector('h3')?.textContent, columns: Math.max(0, ...[...node.querySelectorAll('thead')].map(head => head.querySelectorAll('th').length)),
+        viewportWidth: node.querySelector('.scroll')?.clientWidth, tableWidth: node.querySelector('table')?.scrollWidth, text: node.textContent.slice(0, 200) })));
+      evidence.push({ key: sample.key, panels });
+      await fs.writeFile(path.join(output, 'observations.json'), JSON.stringify(evidence, null, 2));
+      const symptomPanel = page.locator('#tabBody > .panel').filter({ has: page.getByRole('heading', { name: '症狀評分（0 至 10）', exact: true }) });
+      if (['sci', 'orthopedic'].includes(sample.key)) assert.equal(await symptomPanel.count(), 0, 'Unrated vision symptoms must not produce an empty table');
+      else {
+        const hasRecovery = await page.evaluate(() => sessions.some(s => (s.sym || []).some(row => row.kind === 'rec')));
+        assert.deepEqual(await symptomPanel.locator('thead th').allTextContents(), ['日期', '眼睛疲勞', '視線模糊', '頭暈', '頭痛', '噁心', '總分', ...(hasRecovery ? ['恢復時間'] : [])]);
+      }
+      const compact = page.locator('.short-outcomes');
+      assert.ok(await compact.count());
+      for (const panel of await compact.all()) {
+        assert.equal(await panel.locator('.short-record').count(), 3);
+        for (const table of await panel.locator('table').all()) {
+          assert.ok(await table.locator('thead th').count() <= 7, 'Stages must be rows rather than dozens of columns');
+          assert.ok(await table.locator('tbody tr').count() >= 2);
+          assert.doesNotMatch((await table.locator('thead th').allTextContents()).join(' '), /訓練前 2|24–72/);
+        }
+      }
+      assert.match((await page.locator('#tabBody > .section-heading h3').allTextContents()).join(' '), /功能表現/);
+      if (sample.key === 'stroke') {
+        const search = page.locator('[data-item-id="st_search"]').first();
+        assert.match(await search.locator('tbody').first().innerText(), /2026-10-07/);
+        assert.match(await search.locator('tbody').first().innerText(), /\b0\b/);
+        await search.locator('.short-notes > summary').first().focus(); await page.keyboard.press('Enter');
+        assert.equal(await search.locator('.short-notes').first().getAttribute('open'), '');
+        assert.match(await search.locator('.short-facts').first().innerText(), /固定輔具/);
+      }
+      await screenshot(sample.key + '-outcomes-zh-1440');
+      await screenshot(sample.key + '-comparison-zh-1440', compact.first());
+      if (sample.key === 'sci') assert.equal(await page.locator('#tabBody').getByRole('heading', { name: /TUG|10MWT/ }).count(), 0);
+      for (const locale of ['zh-TW', 'en']) {
+        await choose(locale);
+        assert.equal(await compact.first().locator('thead th').first().evaluate(node => { const label = node.cloneNode(true); label.querySelectorAll('.help').forEach(help => help.remove()); return label.textContent; }), locale === 'en' ? 'Measurement stage' : '測量時點');
+        assert.equal(await compact.first().locator('.short-notes > summary').first().innerText(), locale === 'en' ? 'Test conditions and notes' : '測驗條件與備註');
+        assert.match((await page.locator('#tabBody > .section-heading h3').allTextContents()).join(' '), locale === 'en' ? /Functional performance/ : /功能表現/);
+        const symptomHeading = locale === 'en' ? 'Symptom rating (0 to 10)' : '症狀評分（0 至 10）';
+        const symptom = page.locator('#tabBody > .panel').filter({ has: page.getByRole('heading', { name: symptomHeading, exact: true }) });
+        if (await symptom.count()) assert.deepEqual((await symptom.locator('thead th').allTextContents()).slice(1, 6), locale === 'en' ? ['Eye fatigue', 'Blurred vision', 'Dizziness', 'Headache', 'Nausea'] : ['眼睛疲勞', '視線模糊', '頭暈', '頭痛', '噁心']);
+        for (const theme of ['light', 'dark']) {
+          await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
+          for (const width of [360, 1280]) {
+            await page.setViewportSize({ width, height: 900 });
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${sample.key} ${locale} ${theme} ${width}px`);
+            if (width === 360 && sample.key === 'stroke') {
+              const comparison = compact.first();
+              const scrollHint = await page.evaluate(() => ui('可左右捲動查看更多指標與測量時間。'));
+              const scrollTip = comparison.locator('.help-tooltip').filter({ hasText: scrollHint }).first();
+              const scrollTrigger = comparison.locator(`[aria-describedby="${await scrollTip.getAttribute('id')}"]`);
+              await page.locator('#tab-outcomes').focus(); await scrollTrigger.focus(); assert.equal(await scrollTip.isVisible(), true); await page.keyboard.press('Escape');
+              const visibleValue = await comparison.locator('tbody tr').first().locator('td').first().evaluate(node => ({ text: node.textContent, right: node.getBoundingClientRect().right, viewport: innerWidth }));
+              assert.equal(visibleValue.text, '96');
+              assert.ok(visibleValue.right <= visibleValue.viewport, 'The first outcome value is visible on a phone before horizontal scrolling');
+            }
+            if ((sample.key === 'stroke' || sample.key === 'sci') && ((locale === 'zh-TW' && theme === 'light') || (locale === 'en' && theme === 'dark'))) await screenshot(`${sample.key}-outcomes-${locale}-${theme}-${width}`, compact.first());
+          }
+        }
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 }); await page.evaluate(() => document.documentElement.dataset.theme = 'light'); await choose('zh-TW');
       await page.locator('#tab-sessions').click(); await action('open-session').click();
+      assert.equal(await page.locator('#s-subj').inputValue(), await page.evaluate(() => editing.subjective));
+      await screenshot(sample.key + '-editor-zh-1440');
+      if (['sci', 'orthopedic'].includes(sample.key)) {
+        assert.equal(await page.locator('#optionalVisualSymptoms').getAttribute('open'), null);
+        assert.equal(await page.locator('#symWrap').isVisible(), false);
+        await page.locator('#optionalVisualSymptoms > summary').focus(); await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#symWrap').isVisible(), true);
+        await page.keyboard.press('Enter');
+        await choose('en');
+        assert.equal(await page.locator('#optionalVisualSymptoms > summary').innerText(), 'Vision-related symptom self-ratings (optional)');
+        assert.equal(await page.locator('#assess-short #optionalVisualSymptoms').count(), 0);
+        assert.equal(await page.locator('.soap-sec').nth(1).locator('#optionalVisualSymptoms').count(), 1, 'Optional symptoms are at the O entry');
+        await choose('zh-TW');
+      }
       assert.equal(await page.locator('#soapForm').evaluate(form => form.checkValidity()), true, `${sample.key}: generated sample respects field constraints`);
       await action('save-session').click();
       try { await page.waitForSelector('.sess', { timeout: 30000 }); }
@@ -152,6 +236,20 @@ const output = path.join(root, '.tmp', 'verification', 'clinical-samples', proce
     const backup = JSON.parse(await fs.readFile(path.join(output, 'synthetic-records.json'), 'utf8'));
     assert.equal(backup.clients.length, 6); assert.ok(files.some(f => f.name.endsWith('.pdf')));
     await fs.writeFile(path.join(output, 'README.md'), '# Synthetic rehabilitation records\n\nSix fictional patients and 19 records: stroke/hemiparesis, traumatic brain injury, spinal cord injury/wheelchair transfers, low-vision reading, binocular vision, and postoperative mobility. All names and notes are synthetic.\n\nImport `synthetic-records.json` using the application Import button, or use File > Open a record folder and choose `records/`. Keep this collection separate from real records. The folder contains clients.csv and each visit\'s CSV/PDF/TXT files.\n\nPNG files show actual Playwright browser views in both languages and themes. `observations.json` records table widths and headings.\n');
+    // Saving an untouched translated seed must retain its canonical labels for later language changes.
+    await page.locator('#tab-plan').click(); await action('plan-add').click();
+    const seed = await page.evaluate(() => DEFAULT_PLAN.filter(p => !p.copm).findIndex(p => p.id === 'st_tug'));
+    await page.locator('#item-base').selectOption(String(seed));
+    await page.locator('#itemForm [type="submit"]').click(); await page.waitForSelector('#itemForm', { state: 'detached' });
+    const added = await page.evaluate(() => cur().plan.at(-1));
+    assert.equal(added.name, 'Timed Up and Go (short-term TUG)');
+    assert.equal(added.fields[1].label, 'Completion time (s)');
+    await choose('en'); assert.equal(await page.locator(`[data-item-id="${added.id}"] h4`).innerText(), 'Mobility (TUG)');
+    await page.locator(`[data-action="item-edit"][data-id="${added.id}"]`).click();
+    await page.locator('#item-name').fill('自訂移位測試');
+    await page.locator('#itemForm [type="submit"]').click(); await page.waitForSelector('#itemForm', { state: 'detached' });
+    await choose('zh-TW'); await choose('en');
+    assert.equal(await page.evaluate(() => cur().plan.at(-1).name), '自訂移位測試');
     assert.deepEqual(errors, []); assert.deepEqual(outbound, []);
     console.log('PASS: Six synthetic cases (stroke, TBI, spinal cord injury, low vision, binocular vision and mobility), 19 records, browser save/reopen, bilingual light/dark layouts and local backup/CSV/PDF/TXT collection');
   } finally { await context.close(); await browser.close(); await new Promise(resolve => server.close(resolve)); }

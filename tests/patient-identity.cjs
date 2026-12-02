@@ -4,6 +4,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const { appPath } = require('./lib/app.cjs');
+const { openAssessment } = require('./lib/assessments.cjs');
 
 (async () => {
   const output = path.resolve(__dirname, '../.tmp/verification/patient-identity');
@@ -57,12 +58,23 @@ const { appPath } = require('./lib/app.cjs');
           await page.evaluate(() => scrollTo(0, 0));
           await page.screenshot({ path: path.join(output, `${locale}-${width}.png`) });
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-          const summary = page.locator('.patient-banner h2');
+          await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+          await page.waitForSelector('#editorWorkflow.is-compact .workflow-summary:visible');
+          const summary = page.locator('.workflow-summary strong');
           assert.ok((await summary.innerText()).startsWith(name));
           const box = await summary.boundingBox();
           assert.ok(box.y >= 0 && box.y + box.height <= 800);
         }
         await page.setViewportSize({ width: 1280, height: 900 });
+        for (const form of ['assessment', 'training']) {
+          if (form === 'assessment') await openAssessment(page, 'npc');
+          else await page.locator('#tx-ocular-on').check();
+          const dialog = page.getByRole('dialog');
+          assert.equal(await dialog.locator('.patient-strip:has(+ h3) strong').textContent(), name);
+          assert.ok((await dialog.locator('.patient-strip').innerText()).includes(expected));
+          assert.equal(await dialog.getAttribute('aria-labelledby'), await dialog.locator('h3').getAttribute('id'));
+          await page.keyboard.press('Escape');
+        }
         const visitDate = await page.evaluate(() => fmtDate(document.querySelector('#s-date').value));
         await action('save-session').click();
         await page.waitForFunction(name => document.querySelector('.toast')?.textContent.includes(name), name);

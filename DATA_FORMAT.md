@@ -10,11 +10,27 @@ Before a backup restore writes any data, EzEMR validates all clients, sessions a
 
 Clinical text, custom names, original filenames, option values, units, zero values and missing values retain their source meaning when the interface language changes. Numeric zero is a result; null or an absent field represents missing data. Assessment and training definitions stored with a session describe that session's fields. An assessment with `done: false` or a training item with `on: false` retains its draft data but is excluded from the clinical report and record-text search.
 
-## Dated SOAP text
+## Assessment definitions and result editing
 
-Each session stores its full Subjective, Objective, Assessment and Plan histories in `subjective`, `objective`, `assessment` and `plan`. A line such as `【20261030】` starts an entry for 2026-10-30. Text before the first header belongs to the session date. A new session starts with today's header and an empty input line above the previous session's complete text. Legacy structured sessions contribute their rendered clinical content under their own dates, newest first. Editing preserves the original structured data alongside the saved text.
+Assessment definitions live in `client.plan`; record-specific definitions live in `session.assessmentPlan`. Each item has a stable `id`, display `name`, function category, outcome period and `fields`. Each field has a stable `id`, source `label`, type (`text`, `number`, `textarea`, or `select`), and optional unit, numeric bounds/step, options, measurement phase or settings group. Results live separately in `session.assess[itemId]`, with `done`, `values[fieldId]`, notes, and optional measurement references. COPM retains its dedicated activity/score rows.
 
-The timeline chooses the original session's own-date entry in each column. When only carried copies exist, the most recent record supplies the entry. CSV retains the whole text. The Clients and SOAP timeline Excel sheets provide one client row and one client/date row respectively.
+`fieldsFor` resolves the field definitions. `fieldInputs` and `readAssessmentEntry` render and read the dialog using those definitions; `assessmentResultHTML` renders escaped text from the committed record. `assessmentResultForm` owns a separate draft and any added fields. The main record collector reads committed assessment state, so opening, typing in, or canceling a dialog does not leak partial results into clinical evidence or exports. Editing a selected item does not enable matching historical results that were excluded.
+
+Done validates the form and references, saves any explicitly requested template additions, and then updates the record draft and text summary. Cancel discards the dialog draft and pending field definitions. A failed template write leaves the original results intact and permits retry. Done does not save the entire clinical record; the existing record Save action does that. A browser or OS interruption after a template write is not an atomic transaction across the template and record files.
+
+To add an ordinary custom assessment, supply a definition using the existing field types; no assessment-ID branch is needed in the dialog or summary. Add a new field type only with matching rendering, reading, validation, text output and bilingual browser coverage. Stable IDs, session snapshots, canonical option values, unknown legacy result keys, zero values and clinical text must survive the existing CSV/JSON contracts. This UI change does not introduce a schema version or migrate stored records.
+
+```mermaid
+flowchart LR
+  Definitions[Client template and session definitions] --> Dialog[Separate dialog draft]
+  Dialog -->|Cancel| Discard[Discard changes]
+  Dialog -->|Done and validation| Record[Current record draft]
+  Dialog -->|Future tracking and successful template write| Definitions
+  Record --> Summary[Text summary and clinical evidence]
+  Record -->|Save record| Files[Local CSV, PDF and TXT]
+```
+
+Matching standard and imported items keep their own result IDs and values. The editor remembers each group's selection entry for the current record, so deselecting an empty standard item does not replace its checkbox with an imported item. This display state is temporary and is not written into the clinical schema.
 
 ## Local folder files
 
@@ -23,7 +39,7 @@ The timeline chooses the original session's own-date entry in each column. When 
 | `clients.csv` | UTF-8 roster, schema version `1`, one row per client. Explicit columns include identity, folder, demographics and plans; `extra_fields` retains additional profile fields. Folder names are local path components, not patient identity keys. |
 | Session `.csv` | UTF-8 with BOM; columns `schema_version,section,field,type,value`. Version `1`; `section` is `client` or `session`. Nested paths use JSON Pointer escaping (`~0` for `~`, `~1` for `/`). Containers have a typed row and subsequent child rows. |
 | Session `.pdf` and `.txt` | Human-readable clinical reports generated from a session. They are not imported as the source record. |
-| `settings.json` | Version `1`, with a `requiredFields` array of supported profile field keys. Optional `phrases` maps each SOAP field name to an ordered array of user-entered strings. Missing phrases default to empty. Browser storage and JSON backups use the same settings object. |
+| `settings.json` | Version `1`, with a `requiredFields` array of supported profile field keys. |
 
 Session CSV types are `object`, `array`, `string`, `number`, `boolean` and `null`. Strings that could be spreadsheet formulas receive a reversible leading apostrophe. The reader removes that prefix; consumers should use the supported reader rather than guessing types from the visible cell text. The roster and session CSV have different schemas.
 

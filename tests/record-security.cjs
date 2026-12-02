@@ -78,7 +78,7 @@ const session = { id: 'security-session', date: '2026-11-02', visit: 'treatment'
       await page.waitForFunction(() => clients.length === 1 && sessions.length === 2 && document.querySelector('#tab-sessions'));
       await page.locator('#tab-sessions').click();
       assert.equal(await page.locator('.sess').count(), 2);
-      assert.match((await page.locator('.sess').allTextContents()).join('\n'), locale === 'en' ? /tolerance:\s*7\/10/i : /耐受度：\s*7\/10/);
+      assert.match((await page.locator('.sess').allTextContents()).join('\n'), locale === 'en' ? /Tolerance\s*7\/10/ : /耐受度\s*7\/10/);
       assert.deepEqual(await page.evaluate(async () => (await store.listSessions(curId)).sort((a, b) => a.id.localeCompare(b.id)).map(s => s.tolerance)), [null, 7]);
       check(`${locale} normalized tolerance survives JSON import and CSV folder reload, and the session card shows 7/10`);
 
@@ -95,18 +95,21 @@ const session = { id: 'security-session', date: '2026-11-02', visit: 'treatment'
             { id: 'end', kind: 'end', scores: { ef: markup } },
             { id: 'rec', kind: 'rec', scores: {}, recMin: markup }
           ], training: { ocular: { on: true, eyedot: [{ id: 'eye', count: markup }] } } };
-          const cardHTML = ownSoapHTML(client, s);
+          const cardHTML = sessCard(s);
           sessions = [s]; renderOutcomes();
           const outcomesHTML = $('#tabBody').innerHTML;
-          return { clientHTML, cardHTML, outcomesHTML };
+          const runHTML = runCard('ocular', { id, item: RUN_ITEMS.ocular[0], values: {} });
+          const template = document.createElement('template'); template.innerHTML = runHTML;
+          return { clientHTML, cardHTML, outcomesHTML, runHTML, runID: template.content.querySelector('.run').dataset.run };
         } finally { clients = saved.clients; sessions = saved.sessions; curId = saved.curId; $('#clientSearch').value = saved.search; renderClients(); renderMain(); }
       }, { client, session });
       assert.match(sinks.cardHTML, /&lt;b&gt;x&lt;\/b&gt;/);
-      for (const key of ['clientHTML', 'cardHTML', 'outcomesHTML']) {
+      for (const key of ['clientHTML', 'cardHTML', 'outcomesHTML', 'runHTML']) {
         assert.doesNotMatch(sinks[key], /<img\b/, key);
         assert.match(sinks[key], /&lt;img src=x&gt;/, key);
       }
-      check(`${locale} client IDs, converted clinical text and timeline cells escape markup even without validation`);
+      assert.equal(sinks.runID, 'x"><img src=x>');
+      check(`${locale} client IDs, card tolerance/recovery/totals, outcome totals/EyeDot counts and all run-ID attributes escape markup even without validation`);
 
       for (const kind of ['client', 'recovery', 'tolerance']) {
         const original = await page.evaluate(async ({ client, session, kind }) => {

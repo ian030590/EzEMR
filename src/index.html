@@ -42,11 +42,10 @@
   </nav>
   <div class="command-toolbar toolbar no-divider" role="toolbar" aria-label="常用工具">
     <div class="tool-group" id="saveTools" hidden>
-      <span class="sr-only" role="status" id="draftStatus"></span>
-      <button class="tool-button save" id="toolbarSave" aria-describedby="draftStatus" data-action="save-session" data-needs="draft" disabled title="將這筆紀錄與可列印的副本儲存至個案資料夾（CSV、PDF、TXT）。" aria-keyshortcuts="Control+S Meta+S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4z M8 3v6h8V3 M8 21v-8h8v8"/></svg><span data-label>儲存</span></button>
+      <button class="tool-button save" id="toolbarSave" data-action="save-session" data-needs="draft" disabled title="將這筆紀錄與可列印的副本儲存至個案資料夾（CSV、PDF、TXT）。" aria-keyshortcuts="Control+S Meta+S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4z M8 3v6h8V3 M8 21v-8h8v8"/></svg><span data-label>儲存</span></button>
     </div>
     <div class="tool-group">
-      <button class="tool-button" data-action="import-records" title="匯入 CSV、Excel 或 JSON 備份"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M8 11l4 4 4-4 M4 15v6h16v-6"/></svg>匯入</button>
+      <button class="tool-button" data-action="import-records" title="匯入 CSV、評估復能 Excel、JSON 備份或測驗分數檔"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12 M8 11l4 4 4-4 M4 15v6h16v-6"/></svg>匯入</button>
       <button class="tool-button menu-trigger" id="exportMenuButton" aria-haspopup="menu" aria-expanded="false" aria-controls="exportMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3 M8 7l4-4 4 4 M4 15v6h16v-6"/></svg>匯出</button>
     </div>
     <div class="tool-group" id="draftTools" hidden>
@@ -69,7 +68,7 @@
   <button role="menuitem" tabindex="-1" data-action="new-session" data-needs="client" disabled><span><svg class="add-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v12M2 8h12"/></svg>新增復健紀錄</span></button>
   <hr role="separator">
   <button role="menuitem" tabindex="-1" data-action="save-session" data-needs="draft" disabled title="將這筆紀錄與可列印的副本儲存至個案資料夾（CSV、PDF、TXT）。"><span data-label>儲存紀錄</span><kbd data-shortcut="S">Ctrl+S</kbd></button>
-  <button role="menuitem" tabindex="-1" data-action="import-records" title="匯入 CSV、Excel 或 JSON 備份">匯入資料</button>
+  <button role="menuitem" tabindex="-1" data-action="import-records" title="匯入 CSV、評估復能 Excel、JSON 備份或測驗分數檔">匯入資料</button>
   <button role="menuitem" tabindex="-1" data-action="import-soap-folder">匯入舊版 SOAP 資料夾</button>
   <hr role="separator">
   <button role="menuitem" tabindex="-1" data-action="storage-settings">儲存位置</button>
@@ -85,7 +84,6 @@
 <div class="command-menu" id="viewMenu" role="menu" aria-labelledby="viewMenuButton" hidden>
   <button role="menuitemcheckbox" tabindex="-1" data-action="toggle-theme" id="themeToggle" aria-checked="false">切換為深色</button>
   <hr role="separator">
-  <button role="menuitem" tabindex="-1" data-action="phrase-manager" data-needs="store">管理片語</button>
   <button role="menuitem" tabindex="-1" data-action="global-settings">基本資料欄位</button>
 </div>
 <div class="command-menu" id="helpMenu" role="menu" aria-labelledby="helpMenuButton" hidden>

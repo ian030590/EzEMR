@@ -96,7 +96,7 @@ function zipText(bytes, name) {
         const files = [];
         const writeExport = store.writeExport;
         store.writeExport = async (id, name, blob) => { files.push({ id, name, bytes: Array.from(new Uint8Array(await blob.arrayBuffer())) }); return name; };
-        try { await exportExcel(true); await exportExcel(false); }
+        try { await exportExcel(true); await exportSessionForm(sessions[0].id); }
         finally { store.writeExport = writeExport; }
         return files;
       });
@@ -107,11 +107,11 @@ function zipText(bytes, name) {
         assert.match(styles, /<name val="Noto Sans TC"\s*\/>/);
         assert.match(styles, /<fgColor rgb="(?:FF)?E3EDF6"\s*\/>/);
         assert.match(styles, /wrapText="(?:true|1)"/);
-        assert.match(zipText(file.bytes, 'xl/workbook.xml'), /SOAP timeline/);
+        if (index === 1) assert.match(styles, /<(?:top|bottom|left|right) style="thin">/);
         assert.match(zipText(file.bytes, 'xl/worksheets/sheet1.xml'), /<c\b[^>]*\bs="[1-9]\d*"/);
         await fs.writeFile(path.join(output, `${locale}-${index === 0 ? 'all-clients' : 'soap'}.xlsx`), Buffer.from(file.bytes));
       }
-      console.log(`PASS: ${locale} client and all-client timelines retain serialized font, fill and wrapping with all old read APIs blocked`);
+      console.log(`PASS: ${locale} all-client and SOAP exports retain serialized font, fill and wrapping; SOAP retains borders with all old read APIs blocked`);
 
       await open('/missing');
       await page.evaluate(() => { window.XLSX = undefined; });
