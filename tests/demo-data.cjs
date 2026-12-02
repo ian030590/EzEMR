@@ -125,7 +125,7 @@ const bases = ['2026-10-05_S01_基準評估', '2026-10-12_S02_復健', '2026-10-
           }
           await page.locator('#tab-sessions').click(); assert.equal(await page.locator('.sess').count(), 3);
           await action('open-session').click(); await page.waitForSelector('#soapForm');
-          assert.equal(await page.locator('#s-mode').inputValue(), 'inperson');
+          assert.equal(await page.locator('#soapForm textarea').count(), 4);
           const content = await page.locator('#s-subj').inputValue();
           const preserved = await page.evaluate(() => {
             const s = collectSession();

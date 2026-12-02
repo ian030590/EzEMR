@@ -105,7 +105,7 @@ const { appPath } = require('./lib/app.cjs');
       const unsupported = await fallback.newPage(); unsupported.on('pageerror', error => errors.push(error.message));
       await unsupported.goto(pathToFileURL(appPath).href); await unsupported.waitForSelector('.welcome');
       await unsupported.locator('#languageSelect').selectOption(locale);
-      assert.match(await unsupported.locator('.browser-save-guidance').innerText(), en ? /cannot save straight to a folder.*each save downloads.*Chrome or Edge/ : /無法直接存入資料夾.*每次儲存會下載.*Chrome 或 Edge/);
+      assert.match(await unsupported.locator('.browser-save-guidance').innerText(), en ? /saving downloads a ZIP.*Chrome or Edge/ : /儲存後會下載 ZIP.*Chrome／Edge/);
       assert.equal(await unsupported.evaluate(() => clients.length), 0, 'The explanation is visible on the first browser-mode visit');
       for (const theme of ['light', 'dark']) for (const width of [320, 1280]) {
         await unsupported.setViewportSize({ width, height: 900 });
@@ -114,6 +114,11 @@ const { appPath } = require('./lib/app.cjs');
         assert.equal(await unsupported.locator('.browser-save-guidance').isVisible(), true);
         await unsupported.screenshot({ path: path.join(output, `${locale}-${theme}-${width}-browser.png`), fullPage: true });
       }
+      await unsupported.evaluate(() => { store = null; renderConnect(); });
+      const choice = unsupported.locator('[data-action="use-browser"]');
+      assert.equal(await choice.isVisible(), true);
+      assert.match(await choice.getAttribute('aria-describedby'), /^browserChoiceHint$/);
+      assert.match(await unsupported.locator('#browserChoiceHint').innerText(), en ? /saving downloads a ZIP/ : /儲存後會下載 ZIP/);
       await fallback.close();
       assert.deepEqual(errors, []); assert.deepEqual(outbound, []);
       console.log(`PASS: ${locale}: plain first open, collapsed/expanded file details, both existing actions, deferred Data creation, reconnect, pending browser records, first browser-mode guidance, light/dark 320/768/1280px and no outbound requests`);

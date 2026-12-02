@@ -72,7 +72,7 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
     assert.equal(await page.locator('#cf-name').inputValue(), '工具列測試個案'); await page.keyboard.press('Escape');
     await action('new-session').click();
     assert.equal(await page.locator('#toolbarSave').isEnabled(), true);
-    assert.equal(await page.locator('.editor-head button').count(), 0);
+    assert.equal(await page.locator('.editor-head').count(), 0);
     await page.locator('#toolbarSave').focus(); await page.keyboard.press('ArrowRight');
     assert.equal(await action('import-records').evaluate(b => b === document.activeElement), true);
     await page.keyboard.press('End');
@@ -151,7 +151,7 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
           if (width >= 768 && width <= 1100) assert.ok(editingHeader.height <= 120, `${locale} ${theme} ${width}px: editing controls use at most two rows`);
           assert.ok((await page.locator('#clientSearch').boundingBox()).width <= 224, 'Search shrinks before displacing command controls');
           if (width >= 768) {
-            const tools = await page.locator('.command-toolbar button:visible').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().y));
+            const tools = await page.locator('.command-toolbar button:visible').evaluateAll(nodes => nodes.map(node => node.offsetTop));
             assert.ok(tools.every(y => Math.abs(y - tools[0]) < 1), `${locale} ${theme} ${width}px: all editing tools share one row`);
           }
           const spacing = await page.locator('.app-chrome').evaluate(chrome => {
@@ -169,7 +169,7 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
           const editorLayout = await page.evaluate(() => ({ fits: document.documentElement.scrollWidth <= innerWidth,
             overflow: [...document.querySelectorAll('.app-chrome, .app-chrome button, .app-chrome select, .tool-group')].map(node => ({ text: node.innerText, right: node.getBoundingClientRect().right })).filter(node => node.right > innerWidth) }));
           assert.equal(editorLayout.fits, true, `${locale} ${theme} ${width}px editor overflow: ${JSON.stringify(editorLayout.overflow)}`);
-          const targets = await page.locator('.app-chrome button:visible, .app-chrome input:visible, .app-chrome select:visible').evaluateAll(buttons => buttons.map(b => { const r = b.getBoundingClientRect(); return { text: b.innerText, width: r.width, height: r.height, font: parseFloat(getComputedStyle(b).fontSize), bodyFont: parseFloat(getComputedStyle(document.body).fontSize) }; }));
+          const targets = await page.locator('.app-chrome button:visible, .app-chrome input:visible, .app-chrome select:visible').evaluateAll(buttons => buttons.map(b => { return { text: b.innerText, width: b.offsetWidth, height: b.offsetHeight, font: parseFloat(getComputedStyle(b).fontSize), bodyFont: parseFloat(getComputedStyle(document.body).fontSize) }; }));
           assert.ok(targets.every(target => target.width >= 44 && target.height >= 44), `${locale} ${theme} ${width}px targets: ${JSON.stringify(targets)}`);
           assert.ok(targets.every(target => target.font < target.bodyFont), `${locale} ${theme} ${width}px controls use smaller text without shrinking their interaction targets`);
           await page.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove()));
@@ -178,7 +178,7 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
         }
       }
     }
-    await page.setViewportSize({ width: 1280, height: 800 }); await action('new-session').click();
+    await page.setViewportSize({ width: 820, height: 560 }); await action('new-session').click();
     await page.locator('#s-subj').scrollIntoViewIfNeeded();
     assert.ok((await page.locator('#toolbarSave').boundingBox()).y >= 0);
     assert.ok((await page.locator('#clientSearch').boundingBox()).y >= 0, 'Patient search remains available in the sticky header');
@@ -187,7 +187,12 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
     assert.equal(await menu('export').getAttribute('aria-expanded'), 'true');
     await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
     assert.equal(await menu('export').getAttribute('aria-expanded'), 'true', 'A delayed event at the opening position must not close the menu');
-    await page.evaluate(() => scrollTo(0, scrollY + 100));
+    const moved = await page.evaluate(() => {
+      const before = scrollY;
+      scrollBy(0, before >= 100 ? -100 : 100);
+      return scrollY !== before;
+    });
+    assert.ok(moved, 'The stacked editor must actually scroll before checking menu dismissal');
     await page.waitForFunction(() => document.querySelector('#exportMenu').hidden);
     check('A sticky menu stays open after focus-related scroll events and closes when the page actually scrolls');
     assert.deepEqual(errors, []);

@@ -10,7 +10,7 @@ web
 
 Clinician-researchers in rehabilitation. The same therapists record each client's sessions and also run outcome studies from those records in the interface. No separate analyst audience has been confirmed.
 
-The workflow follows occupational-therapy models (SOAP notes, Person–Environment–Occupation reasoning, COPM) and puts extra weight on vision rehabilitation: oculomotor, visual-field and functional-vision assessment, plus the OcuTrain and UFOV computerized tests. The bundled demonstration cases also cover stroke, traumatic brain injury, upper-limb motor impairment and spinal cord injury.
+Therapists document rehabilitation in four dated SOAP sections. Older structured assessments and interventions remain available as clinical text.
 
 Users are not technical. They must be able to set up, save, back up, restore and recover records without IT support.
 
@@ -18,7 +18,7 @@ Traditional Chinese (`zh-TW`) is the default interface language. English is a fu
 
 ## Product Purpose
 
-EzEMR is a rehabilitation record tool that runs in the browser. It holds client details, SOAP notes, symptom ratings, assessments, training results and progress tracking. A therapist documents each visit (baseline assessment, treatment session, post-rehabilitation assessment, follow-up, absence) and follows change across visits on the Patient dashboard, Rehabilitation records and Progress tracking views.
+EzEMR keeps local client profiles and dated SOAP notes. Therapists can review the latest visit, open saved records and search the timeline.
 
 It exists so that a rehabilitation service can keep structured clinical records on its own computers, with no server, installation or network.
 
@@ -35,15 +35,14 @@ Two commitments are confirmed. Future work must not trade either one away.
 
 - **When it is used:** both live and afterward. During a session the therapist enters results as each test or activity finishes, in the order the work happens: measure, activity, re-measure, then response and recovery. After the session they finish the note. Both modes must work.
 - **Device:** a desktop or laptop running Chrome or Edge, which can save directly to a folder. Narrow screens are supported for reading (layouts stack, progress tables scroll sideways), but direct folder saving needs a desktop Chromium browser. Browsers without folder access use browser storage, and each save downloads a ZIP.
-- **Service framework:** Visual function / Functional vision assessment → PEO reasoning → In-person / Telerehab intervention → qualitative and quantitative reports. Each record's service mode is In-person or Telerehab.
 - **Record folder:** `clients.csv` plus one folder per client holding each session as CSV, PDF and TXT. Filenames are fixed after the first save. The folder is remembered per browser and reconnected when permission allows. An optional synced copy folder mirrors every write.
-- **Inputs from elsewhere:** source Excel workbooks (intake roster, assessment and rehabilitation sheets), legacy SOAP JSON folders, OcuTrain JSON/CSV exports and UFOV statistics CSV files.
-- **Outputs:** per-session CSV, PDF and TXT; per-client and all-client Excel workbooks (sheets such as SOAP notes, Clinical links, Interventions and Training results); `clients.csv`; full JSON backups, plain or password-encrypted.
+- **Inputs** include roster and assessment workbooks, legacy SOAP folders, CSV and JSON backups.
+- **Outputs** include session CSV, PDF and TXT, Excel client and SOAP timeline sheets, and plain or encrypted JSON backups.
 - **Users per folder:** one machine and one user per record folder today.
 
 ## Capabilities and Constraints
 
-**Terminology in use:** client and medical record number; Patient dashboard, Rehabilitation records, Progress tracking, Item settings; Short-term outcomes and Long-term assessments; the five function groups (Visual function, Functional vision, Motor function, Daily living function, Cognitive function); measurement stages Pre 1, Pre 2, Immediate post, Recovery, 24–72 h follow-up; P subsections Remediation, Adaptation, Compensation; clinical links from a symptom to evidence and interventions. `README.md` and `USER_MANUAL.zh-TW.md` define each term and field.
+**Workspace** includes Patient dashboard, Rehabilitation records and Progress tracking. Built-in phrases and personal phrases support entry in each SOAP section.
 
 **Technical constraints:**
 
@@ -54,10 +53,6 @@ Two commitments are confirmed. Future work must not trade either one away.
 - The data contract is in `DATA_FORMAT.md`. The CSV schema, field identifiers and filenames stay stable, and older records stay readable.
 - There are light and dark appearances, following the system setting by default.
 - Every push runs the full test suite through `.githooks/pre-push` and `node tests/run-ci.cjs`.
-
-**Current behavior as documented in the README:** the app records results without inferring clinical conclusions, efficacy verdicts, severity or clinical thresholds, and it does not invent relationships between older records. Symptom-change colors indicate direction only. Totals and comparisons are suppressed when the sets being compared differ.
-
-**Research boundaries:** the short-term outcome templates implement a supplied research-design summary. They are not a validated instrument. The app assumes no MCID and makes no validity claims. The five-item symptom total is an unweighted sum of the entered ratings and has not been established as a validated scale.
 
 **Security boundaries:** the clinician field is a typed signature. It is not authentication or a digital signature. Only the password-encrypted backup file is encrypted; local CSV, PDF, TXT, Excel, plain JSON and browser-stored records are not. The app claims no roles, no audit trail, no HIPAA or ISO compliance and no medical-device certification.
 
@@ -88,8 +83,8 @@ Two commitments are confirmed. Future work must not trade either one away.
 
 1. **Records never leave the machine.** A feature that needs a network, a server or an account is out unless this commitment is explicitly changed.
 2. **A non-technical therapist can finish alone.** Everyday words come first and detail comes on request. Mistakes can be recovered from, and consequences (save location, backup state, what will be overwritten) are visible before they matter.
-3. **Follow the session as it happens.** Support live entry in the order clinical work happens, and completion afterward, without breaking the stored SOAP structure or the report structure. Keep the client, item and stage visible so that moving around the form never loses its context.
-4. **Enter once, use for care and for research.** Values stay structured and comparable: blank is distinct from zero, and stages, units and comparable sets are kept. They flow into notes, progress tracking and exports without re-entry. Source data, clinical wording and identifiers are never silently rewritten or translated.
+3. **Follow the session as it happens.** Support live entry in the order clinical work happens, and completion afterward, without breaking the stored SOAP structure or the report structure. Show the patient identity and date above the four SOAP sections.
+4. **Enter once, use for care and for research.** Dated sections flow into notes, progress tracking and exports without re-entry. Source data, clinical wording and identifiers are never silently rewritten or translated.
 
 ## Accessibility & Inclusion
 
@@ -97,4 +92,4 @@ Two commitments are confirmed. Future work must not trade either one away.
 - Menus, dialogs, tabs and the **?** help all work from the keyboard. Escape hides help before it closes the dialog underneath.
 - Controls keep 44px targets.
 - Light and dark appearances follow the same visual hierarchy.
-- Symptom-change direction is never carried by color alone: signed values and labels accompany it.
+- Each SOAP section has a letter and a text label in both appearances.

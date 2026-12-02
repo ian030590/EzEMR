@@ -52,5 +52,5 @@ function buildDemo(destination = path.join(tmp, 'pages')) {
   fs.writeFileSync(path.join(destination, '.nojekyll'), '');
   return clients;
 }
-module.exports = { buildDemo };
+module.exports = { buildDemo, csvReaders };
 if (require.main === module) buildDemo();

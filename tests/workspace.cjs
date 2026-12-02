@@ -5,7 +5,6 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const { appPath } = require('./lib/app.cjs');
-const { openAssessment } = require('./lib/assessments.cjs');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, '.tmp', 'verification');
 
@@ -85,68 +84,13 @@ const output = path.join(root, '.tmp', 'verification');
       });
       assert.deepEqual(await page.locator('.client-stats dd').allTextContents(), expectedStats);
       await page.locator('#tab-sessions').click();
-      assert.equal(await page.locator('.chart').isVisible(), true);
-      assert.equal(await page.locator('.sess .line, .sess .chip').count(), 0, 'Record data does not depend on unlabelled chip rows');
-      assert.equal(await page.locator('.sess .metric-change').count(), 2);
-      for (const change of await page.locator('.sess .metric-change').all()) {
-        assert.equal(await change.locator('dt').innerText(), en ? 'Pre/post change' : '前後差異');
-        assert.equal(await change.locator('dd').innerText(), '-5');
-      }
-      for (const metric of ['.metric-pre', '.metric-end', '.metric-change']) {
-        assert.equal(await page.locator('.session-metrics ' + metric + ' dt').count(), 2, 'Each score has a persistent label');
-      }
-      const edgeCards = await page.evaluate(() => {
-        const row = (kind, extra = {}) => ({ id: uid('r'), kind, scores: Object.fromEntries(SK.map(key => [key, 0])), ...extra });
-        const zero = { ...clone(sessions[0]), sym: [row('pre'), row('sub', { test: SUBTESTS[0].k }), row('end'), row('rec', { recMin: 0 })],
-          tolerance: 0, assess: {}, training: { ocular: { on: true, eyedot: [{ id: 'zero-eye', count: 0 }] } } };
-        const empty = { ...zero, sym: [], tolerance: null, training: {} };
-        const score = value => Object.fromEntries(SK.map(key => [key, value]));
-        const subtest = row('sub', { test: SUBTESTS[0].k, scores: score(3) });
-        const after = row('end', { scores: score(1) });
-        const parse = session => { const template = document.createElement('template'); template.innerHTML = sessCard(session); return template.content; };
-        const a = parse(zero), b = parse(empty);
-        const values = node => [...node.querySelectorAll('.session-metrics dd')].map(cell => cell.textContent);
-        const labels = node => [...node.querySelectorAll('.session-metrics dt')].map(cell => cell.textContent);
-        const context = label => [...a.querySelectorAll('.session-context > div')].find(node => node.querySelector('dt').textContent === label)?.querySelector('dd').textContent;
-        return { zero: values(a), empty: values(b), zeroLabels: labels(a), emptyLabels: labels(b), stages: [...a.querySelectorAll('.session-stages dd')].map(cell => cell.textContent),
-          missingPre: values(parse({ ...zero, sym: [subtest, after] })),
-          unratedPre: values(parse({ ...zero, sym: [row('pre', { scores: {} }), subtest, after] })),
-          reordered: values(parse({ ...zero, sym: [subtest, row('pre', { scores: score(2) }), after] })),
-          recovery: context(ui('恢復時間')), tolerance: context(ui('耐受度')), assessments: context(ui('評估')), eyeDot: context(ui('EyeDot 次數')) };
-      });
-      assert.deepEqual(edgeCards.zero, ['0', '0', '0'], 'Zero ratings remain visible before, after and in the signed change');
-      assert.deepEqual(edgeCards.empty, ['-', '-', '-'], 'Missing scores retain the same three slots');
-      assert.deepEqual(edgeCards.missingPre, ['-', '5', '-'], 'Subtest ratings cannot replace missing pre-session scores');
-      assert.deepEqual(edgeCards.unratedPre, ['-', '5', '-'], 'Unrated pre-session scores leave the pre/post change blank');
-      assert.deepEqual(edgeCards.reordered, ['10', '5', '-5'], 'Pre/post change uses the pre-session rating regardless of row order');
-      assert.deepEqual(edgeCards.emptyLabels, edgeCards.zeroLabels, 'Empty scores do not shift the field labels');
-      assert.deepEqual(edgeCards.stages, ['0', '-', '-'], 'Subtest zero and missing subtests remain distinct');
-      assert.match(edgeCards.recovery, /^0\s/); assert.equal(edgeCards.tolerance, '0/10');
-      assert.equal(edgeCards.assessments, '0'); assert.equal(edgeCards.eyeDot, '1');
       assert.deepEqual(await page.locator('.sess [data-action="open-session"]').evaluateAll(buttons => buttons.map(button => button.dataset.id)), ['workspace-latest', 'workspace-earlier']);
       assert.equal(await page.locator('#tab-sessions').innerText(), en ? 'Rehabilitation records (2)' : '復健紀錄 (2)');
       const stored = await page.evaluate(() => JSON.stringify(sessions));
       await page.locator('.sess [data-action="open-session"]').first().click();
       assert.equal(await page.evaluate(() => editing.id), 'workspace-latest');
-      assert.equal(await page.locator('#symSummary').evaluate(node => node.tagName), 'DL');
-      assert.equal(await page.locator('#symSummary .chip').count(), 0);
-      assert.equal(await page.locator('#symSummary .metric-pre dd').innerText(), '10');
-      assert.equal(await page.locator('#symSummary .metric-end dd').innerText(), '5');
-      assert.equal(await page.locator('#symSummary .metric-change dd').innerText(), '-5');
-      const summaryLabels = await page.locator('#symSummary dt').allTextContents();
-      assert.equal(summaryLabels.some(label => /\p{Script=Han}/u.test(label)), !en, 'Editor symptom metric labels follow the selected language');
-      await openAssessment(page, 'copm');
-      assert.equal(await page.locator('#copmSum').evaluate(node => node.tagName), 'DL');
-      assert.equal(await page.locator('#copmSum .chip').count(), 0);
-      assert.deepEqual(await page.locator('#copmSum dd').allTextContents(), ['0', '0'], 'COPM average zero remains visible in labelled fields');
-      const copmLabels = await page.locator('#copmSum dt').allTextContents();
-      assert.equal(copmLabels.some(label => /\p{Script=Han}/u.test(label)), !en, 'COPM summary labels follow the selected language');
-      await page.keyboard.press('Escape');
       const controlFonts = await page.locator('#soapForm button:visible, #soapForm input:not([type="checkbox"]):not([type="range"]):visible, #soapForm select:visible, #soapForm textarea:visible').evaluateAll(nodes => nodes.map(node => ({ id: node.id, size: parseFloat(getComputedStyle(node).fontSize) })));
       assert.ok(controlFonts.length > 10 && controlFonts.every(control => control.size < 16), `Editor text controls are smaller than the 16px clinical text: ${JSON.stringify(controlFonts)}`);
-      await openAssessment(page, 'npc');
-      assert.match((await page.locator('.modal label').allTextContents()).join(' '), /Δ/, 'Prism-diopter notation stays on the clinical measurement field');
-      await page.keyboard.press('Escape');
       assert.equal(await page.locator('#s-date').inputValue(), '2026-11-02');
       assert.equal(await page.evaluate(() => dirty), false, 'Reading and canceling assessment dialogs does not mark the record changed');
       await action('cancel-edit').click();
@@ -158,9 +102,6 @@ const output = path.join(root, '.tmp', 'verification');
       // Expanded medical history survives chart changes; the tab bar keeps its position between tabs.
       const navTop = () => page.locator('.tabs').evaluate(node => node.getBoundingClientRect().top + scrollY);
       await page.locator('.medical-history > summary').click();
-      await page.locator('#chartSym').selectOption('ef');
-      assert.equal(await page.locator('.medical-history').evaluate(node => node.open), true, 'Changing chart symptoms keeps medical history open');
-      await page.locator('#chartSym').selectOption('total');
       await page.locator('#tab-outcomes').click();
       const outcomesTop = await navTop();
       await page.locator('#tab-sessions').click();
@@ -182,7 +123,7 @@ const output = path.join(root, '.tmp', 'verification');
 
       // Arrow keys, Home and End move between tabs with a single tab stop.
       await page.locator('#tab-sessions').focus();
-      for (const [key, selected] of [['ArrowRight', 'outcomes'], ['End', 'plan'], ['Home', 'dashboard'], ['ArrowLeft', 'plan'], ['ArrowRight', 'dashboard'], ['ArrowRight', 'sessions']]) {
+      for (const [key, selected] of [['ArrowRight', 'outcomes'], ['End', 'outcomes'], ['Home', 'dashboard'], ['ArrowLeft', 'outcomes'], ['ArrowRight', 'dashboard'], ['ArrowRight', 'sessions']]) {
         await page.keyboard.press(key);
         assert.equal(await page.locator(`#tab-${selected}`).getAttribute('aria-selected'), 'true');
         assert.equal(await focused(`#tab-${selected}`), true);
@@ -196,13 +137,6 @@ const output = path.join(root, '.tmp', 'verification');
           await page.setViewportSize({ width, height: 1000 });
           await page.locator('#tab-sessions').click();
           await fits(`${theme} ${width} records`);
-          const metricBoxes = await page.locator('.sess .session-metrics').evaluateAll(lists => lists.map(list => [...list.querySelectorAll(':scope > div')].slice(0, 3).map(cell => {
-            const rect = cell.getBoundingClientRect(); return { x: rect.x, width: rect.width, label: cell.querySelector('dt').textContent };
-          })));
-          assert.ok(metricBoxes.every(cells => cells.length === 3), 'Before, after and change always have distinct fields');
-          if (width >= 768) {
-            for (let i = 0; i < 3; i++) assert.ok(metricBoxes.every(cells => Math.abs(cells[i].x - metricBoxes[0][i].x) < 1 && Math.abs(cells[i].width - metricBoxes[0][i].width) < 1), 'Score fields align across visits');
-          }
           for (const tab of await page.locator('.tab').all()) {
             const rect = await tab.boundingBox();
             assert.ok(rect.x >= 0 && rect.x + rect.width <= width && rect.height >= 44, `${theme} ${width}px: every tab is visible with a 44px target`);
@@ -221,11 +155,8 @@ const output = path.join(root, '.tmp', 'verification');
             const save = await page.locator('#toolbarSave').boundingBox();
             assert.ok(save.y >= 0 && save.y + save.height <= 1000, `${locale} ${theme} ${width}px: Save stays visible (${JSON.stringify(save)})`);
           } else {
-            assert.equal(await page.locator('#applicationBar').evaluate(node => getComputedStyle(node).position), 'static', 'The phone editor releases the application bar');
-            await page.evaluate(() => { const bar = document.getElementById('editorWorkflow'); window.scrollTo(0, Math.max(scrollY, scrollY + bar.getBoundingClientRect().top + 20)); });
-            await page.waitForFunction(() => document.getElementById('editorWorkflow').classList.contains('is-compact'));
-            const save = await page.locator('#workflowSave').boundingBox();
-            assert.ok(save.y >= 0 && save.y + save.height <= 1000, 'The compact phone workflow keeps Save in view');
+            const save = await page.locator('#toolbarSave').boundingBox();
+            assert.ok(save.y >= 0 && save.y + save.height <= 1000, 'The phone toolbar keeps Save in view');
           }
           await page.locator('#s-subj').fill('');
           await page.evaluate(() => { dirty = false; });

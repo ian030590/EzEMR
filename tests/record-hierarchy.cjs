@@ -52,20 +52,16 @@ const { appPath } = require('./lib/app.cjs');
         await page.locator('#tab-sessions').click();
         for (const width of [360, 1280]) {
           await page.setViewportSize({ width, height: 900 });
-          const cards = await page.locator('.sess').evaluateAll(nodes => nodes.map(node => {
-            const rect = node.getBoundingClientRect(), heading = getComputedStyle(node.querySelector('.when')), value = getComputedStyle(node.querySelector('.session-metrics dd'));
-            const blocks = [...node.querySelector('.session-content').children].map(child => child.getBoundingClientRect());
-            return { top: rect.top, bottom: rect.bottom, heading: parseFloat(heading.fontSize), value: parseFloat(value.fontSize), border: parseFloat(getComputedStyle(node).borderBottomWidth), gaps: blocks.slice(1).map((block, i) => block.top - blocks[i].bottom) };
-          }));
-          assert.ok(cards[1].top - cards[0].bottom >= 15, 'Separate cards leave a visible gap');
-          assert.ok(cards.every(card => card.heading > card.value && card.border >= 1), 'Dates dominate compact values and every card is bounded');
-          assert.ok(cards.every(card => card.gaps.length === 3 && card.gaps.every(gap => Math.abs(gap - 12) <= 1)), 'Heading, scores, assessment count and training use the same 12px gap');
+          const cards = await page.locator('.sess').all();
+          assert.equal(cards.length, 2);
+          await cards[0].locator('summary').click();
+          assert.equal(await cards[0].locator('.soap-cell:visible').count(), 4);
+          await cards[0].locator('summary').click();
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-          await page.locator('.record-history').screenshot({ path: path.join(output, `${locale}-${theme}-${width}.png`) });
+          await page.locator('.sess-list').screenshot({ path: path.join(output, `${locale}-${theme}-${width}.png`) });
         }
         await page.locator('#tab-dashboard').click();
-        assert.equal(await page.locator('.clinical-evidence h5').first().innerText(), locale === 'en' ? 'Assessment evidence' : '評估依據');
-        assert.ok(await page.locator('.clinical-symptom').first().evaluate(node => Number(getComputedStyle(node).fontWeight) >= 700), 'The key symptom has emphasis');
+        assert.equal(await page.locator('#patientDashboard .soap-cell').count(), 4);
         assert.equal(await page.evaluate(() => JSON.stringify({ client: cur(), sessions })), original, 'Visual review preserves clinical data');
       }
       assert.deepEqual(errors, []);

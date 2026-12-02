@@ -7,8 +7,6 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const { appPath } = require('./lib/app.cjs');
-const { completeTraining } = require('./training-modal.cjs');
-const { completeAssessment } = require('./lib/assessments.cjs');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, '.tmp', 'verification');
 const evidence = [];
@@ -57,10 +55,6 @@ const check = (name, detail) => { evidence.push({ name, detail }); console.log('
     await page.locator('#s-subj').fill('中文測試，含逗號、"引號"\n第二行：復健後較舒適。');
     await page.locator('#s-ass').fill('測試評估'); await page.locator('#s-plan').fill('下次追蹤症狀變化。');
     await page.locator('#s-clin').fill('測試治療師');
-    await page.locator('#symWrap input.num').first().fill('4');
-    await page.locator('#ac-copm').check();
-    await page.locator('#copm-occ-0').fill('閱讀'); await page.locator('#copm-p-0').fill('3'); await page.locator('#copm-s-0').fill('4');
-    await completeAssessment(page);
     // Without Noto Sans TC installed, Chromium rejects document.fonts.load; saving must still write every file.
     await page.evaluate(() => { window.realFontLoad = document.fonts.load.bind(document.fonts); document.fonts.load = () => Promise.reject(new DOMException('A network error occurred.', 'NetworkError')); });
     await action('save-session').click();
@@ -76,7 +70,7 @@ const check = (name, detail) => { evidence.push({ name, detail }); console.log('
       const c = clone(cur()), s = clone(sessions[0]);
       s.subjective = '中文,"引號"\r\n多行'; s.feedback = "'=SUM(A1:A2)";
       s.otherTx = '=HYPERLINK("https://example.invalid")'; s.assessment = '  +cmd'; s.plan = '\n@text';
-      s.training.extra = { empty: [], nullable: null, zero: 0, disabled: false, slash: { 'a/b~c': "'原字串" } };
+      s.training = {}; s.training.extra = { empty: [], nullable: null, zero: 0, disabled: false, slash: { 'a/b~c': "'原字串" } };
       Object.defineProperty(s.training.extra, '__proto__', { value: { safe: true }, enumerable: true });
       const csv = sessionCSV(c, s), restored = readRecordCSV(csv);
       return { original: { client: c, session: s }, restored, csv, polluted: ({}).safe };
@@ -86,7 +80,7 @@ const check = (name, detail) => { evidence.push({ name, detail }); console.log('
     await fs.writeFile(path.join(output, 'round-trip.csv'), roundTrip.csv);
     check('CSV round trip and Excel text safety', 'Chinese, quotes, commas, multiline text, zero/null/false, nested arrays, slash keys and prototype names round-trip exactly.');
     const invalid = await page.evaluate(() => {
-      const attempts = ['a,b', '"unterminated', sessionCSV(cur(), sessions[0]).replace(',number,3', ',number,NaN')];
+      const attempts = ['a,b', '"unterminated', sessionCSV(cur(), sessions[0]).replace('/num,number,1', '/num,number,NaN')];
       return attempts.map(text => { try { readRecordCSV(text); return false; } catch (_) { return true; } });
     });
     assert.deepEqual(invalid, [true, true, true]);
@@ -101,7 +95,6 @@ const check = (name, detail) => { evidence.push({ name, detail }); console.log('
     assert.match(txt, /修改後的主觀紀錄/);
     await page.evaluate(async () => { store = folderStore(testRoot); await finishBoot(); });
     assert.equal(await page.evaluate(() => sessions[0].subjective), '修改後的主觀紀錄');
-    assert.equal(await page.evaluate(() => sessions[0].assess.copm.copm[0].perf), 3);
     check('Edit and reopen CSV', 'Edits update the same CSV, PDF and TXT; a fresh store reloads SOAP and COPM data from CSV.');
 
     const rollback = await page.evaluate(async () => {
@@ -127,20 +120,14 @@ const check = (name, detail) => { evidence.push({ name, detail }); console.log('
     check('Failed pair write rolls back', 'A forced second-file failure restores both original files byte for byte.');
 
     await action('new-session').click(); await page.locator('#s-date').fill('2026-10-31');
-    await page.locator('#s-visit').selectOption('post'); await page.locator('#ac-copm').check();
-    await page.locator('#copm-p-0').fill('7'); await page.locator('#copm-s-0').fill('8');
-    await completeAssessment(page);
-    await page.locator('#symWrap input.num').first().fill('1');
+    await page.locator('#s-visit').selectOption('post');
     await action('save-session').click(); await page.waitForFunction(() => sessions.length === 2);
     await page.locator('#filter-visit').selectOption('post');
     assert.equal(await page.locator('.sess').count(), 1);
     await page.locator('#tab-outcomes').click();
-    assert.match(await page.locator('#tabBody').innerText(), /\+4/);
-    check('Filters preserve baseline comparisons', 'Filtering to post-rehabilitation still compares COPM with the unfiltered baseline.');
+    assert.equal(await page.locator('.soap-timeline tbody tr').count(), 2);
     await action('clear-filters').click();
     await page.locator('#tab-sessions').click();
-    await page.locator('#chartSym').selectOption('ef');
-    assert.equal(await page.locator('.chart svg').count(), 1);
     await page.locator('#tab-sessions').click();
     await page.locator('#filter-from').fill('2026-10-31'); await page.locator('#filter-from').dispatchEvent('change');
     assert.equal(await page.locator('.sess').count(), 1);
@@ -174,27 +161,9 @@ const check = (name, detail) => { evidence.push({ name, detail }); console.log('
     await fs.writeFile(path.join(output, 'session.zip'), Buffer.from(artifacts.zip, 'base64'));
     check('Chinese multi-page PDF and ZIP generated', 'Artifacts are saved for independent PDF and ZIP validation.');
 
-    await action('open-session').click();
-    await page.locator('#tx-ocular-on').check(); await page.locator('#tx-ocular-new').fill('測試自訂跳視'); await action('act-add').click();
-    await page.locator('#tx-ocular-acts [data-act="EyeDot Trainer"]').check();
-    await action('ed-add').click(); await page.locator('#edWrap input[id$="-count"]').fill('12');
-    await completeTraining(page);
-    await action('sym-rec').click(); await page.locator('#symWrap input[id^="syr-"]').fill('8');
-    await action('save-session').click(); await page.waitForSelector('.sess');
-    const training = await page.evaluate(async () => (await store.listSessions(curId))[0]);
-    assert.ok(training.training.ocular.acts.includes('測試自訂跳視'));
-    assert.equal(training.training.ocular.eyedot[0].count, 12); assert.equal(training.sym.find(r => r.kind === 'rec').recMin, 8);
-    await page.locator('#tab-outcomes').click(); assert.match(await page.locator('#tabBody').innerText(), /EyeDot Trainer 訓練紀錄/);
-    await page.locator('#tab-plan').click(); await action('plan-add').click();
-    await page.locator('#item-name').fill('測試自訂評估'); await page.locator('#itemForm [type="submit"]').click();
-    await page.waitForSelector('#itemForm', { state: 'detached' });
-    assert.match(await page.locator('#planEdit').innerText(), /測試自訂評估/);
-    await page.locator('#tab-sessions').click();
-    check('Assessment plan, custom training, EyeDot and recovery retained', 'GUI controls save custom activities, an EyeDot count and recovery minutes; outcomes and plan editing remain available.');
 
     await action('new-session').click(); await page.locator('#s-visit').selectOption('absent');
-    await page.locator('#abs-reason').selectOption('事先請假'); await page.locator('#abs-contact').fill('測試聯絡紀錄');
-    assert.equal(await page.locator('#soapBlock').isVisible(), false);
+    await page.locator('#s-subj').fill('事先請假'); await page.locator('#s-plan').fill('測試聯絡紀錄');
     await action('save-session').click(); await page.waitForFunction(() => sessions.length === 2);
     const absentId = await page.evaluate(() => sessions.find(s => s.visit === 'absent').id);
     await page.locator(`.sess [data-action="del-session"][data-id="${absentId}"]`).click();

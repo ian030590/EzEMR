@@ -56,7 +56,7 @@ const fields = ['name', 'ref', 'nationalId', 'dob', 'sex', 'smoking', 'alcohol',
         await page.evaluate(async () => { store = localStore(); await finishBoot(); });
         assert.deepEqual(await page.evaluate(() => appSettings.requiredFields), ['name', 'ref']);
         await page.locator('#viewMenuButton').focus(); await page.keyboard.press('ArrowDown');
-        await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+        await page.keyboard.press('End'); await page.keyboard.press('Enter');
         await page.waitForSelector('#appSettingsForm'); await english('.modal');
         assert.deepEqual(await page.locator('#appSettingsForm [name="requiredField"]').evaluateAll(nodes => nodes.map(node => node.value)), fields);
         assert.equal(await page.locator('#appSettingsForm [name="requiredField"]:checked').count(), 2);
