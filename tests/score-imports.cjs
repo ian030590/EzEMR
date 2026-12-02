@@ -106,7 +106,7 @@ const diplopiaOnly = file('TEST-SCORES_manual-1.json', JSON.stringify({ record_t
   const checkEnglish = async selector => {
     const found = await page.locator(selector).evaluate(element => {
       const out = [], walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) if (/\p{Script=Han}/u.test(walker.currentNode.nodeValue)) out.push(walker.currentNode.nodeValue.trim());
+      while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('[translate="no"]') && /\p{Script=Han}/u.test(walker.currentNode.nodeValue)) out.push(walker.currentNode.nodeValue.trim());
       for (const node of element.querySelectorAll('[title], [aria-label], [placeholder]')) for (const name of ['title', 'aria-label', 'placeholder']) {
         const value = node.getAttribute(name); if (value && /\p{Script=Han}/u.test(value)) out.push(`${name}: ${value}`);
       }

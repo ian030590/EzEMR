@@ -55,7 +55,7 @@
   </div>
 </div>
 <div class="patient-search" id="patientSearch">
-  <label for="clientSearch"><span class="sr-only">搜尋個案</span><input type="search" id="clientSearch" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="clientList" placeholder="姓名／病歷號／診斷" autocomplete="off"></label>
+  <label for="clientSearch"><span class="sr-only">搜尋個案</span><input type="search" id="clientSearch" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="clientList" placeholder="姓名／病歷號／生日" autocomplete="off"></label>
   <button class="btn small" data-action="new-client"><svg class="add-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2v12M2 8h12"/></svg>新增個案</button>
   <div class="patient-search-popup" id="clientSearchPopup" hidden>
     <p class="patient-search-status" id="clientSearchStatus" role="status"></p>
@@ -106,6 +106,7 @@
 </div>
 <input type="file" id="importFile" accept=".csv,text/csv,.json,application/json,.xlsb,.xlsx" multiple hidden>
 <input type="file" id="importSOAPFolder" webkitdirectory multiple hidden>
+<div id="demoNotice" class="row" hidden><span></span> <a target="_blank" rel="noopener noreferrer"></a></div>
 <div id="integratedDataNotice" class="row" role="status" style="padding:12px 28px;border-bottom:1px solid var(--line);background:var(--surface)" hidden>
   <p class="note" style="flex:1;min-width:0;margin:0">目前顯示病歷副本。連接病歷資料夾後可讀取最新檔案並直接儲存。</p>
   <button class="btn small" id="integratedDataConnect" data-action="pick-folder">連接病歷資料夾</button>

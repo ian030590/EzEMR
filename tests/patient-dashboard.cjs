@@ -36,7 +36,7 @@ const check = message => { evidence.push(message); console.log('PASS: ' + messag
           const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), found = [];
           while (walker.nextNode()) {
             const node = walker.currentNode;
-            if (!node.parentElement.closest('script, style, textarea, input, [data-language-names]') && /\p{Script=Han}/u.test(node.nodeValue)) found.push(node.nodeValue.trim());
+            if (!node.parentElement.closest('script, style, textarea, input, [data-language-names], [translate="no"]') && /\p{Script=Han}/u.test(node.nodeValue)) found.push(node.nodeValue.trim());
           }
           for (const node of element.querySelectorAll('[title], [aria-label], [placeholder]')) {
             for (const name of ['title', 'aria-label', 'placeholder']) {

@@ -3,6 +3,8 @@ if (window.XLSX) XLSX.read = XLSX.readFile = XLSX.readFileSync = () => { throw n
 let language = 'zh-TW';
 try { if (localStorage.getItem('ezrehab-language') === 'en') language = 'en'; } catch (_) {}
 const UI_EN = {
+  "示範網站使用虛構個案。資料保留在這個瀏覽器中，請勿輸入真實病人資料。": "This demo uses fictional clients. Data stays in this browser. Do not enter real patient data.",
+  "下載 EzEMR.html 的說明": "How to download EzEMR.html",
   "說明": "Help",
   "快速上手": "Quick start",
   "鍵盤快速鍵": "Keyboard shortcuts",
@@ -660,7 +662,9 @@ const UI_EN = {
   "周邊燈板": "Peripheral light board",
   "周邊覺察": "Peripheral awareness",
   "姓名": "Name",
-  "姓名／病歷號／診斷": "Name/ID/diagnosis",
+  "姓名／病歷號／生日": "Name/ID/DOB",
+  "{0}（{1} 歲）": "{0} ({1} y)",
+  "已儲存：{0}": "Saved: {0}",
   "尚未改約": "Not rescheduled",
   "尚未取得權限，請重新選擇副本資料夾。": "Permission has not been granted. Select the copy folder again.",
   "尚未指定": "Not selected",
@@ -1334,16 +1338,32 @@ function profileFieldHTML(field, c) {
   const attributes = `id="${id}" ${appSettings.requiredFields.includes(field.key) ? 'required' : ''} aria-label="${esc(field.label())}"`;
   const control = field.options ? `<select ${attributes}><option value="">${ui('請選擇')}</option>${value && !field.options().some(([key]) => key === value) ? `<option value="${val(value)}" selected>${esc(value)}</option>` : ''}${field.options().map(([key, label]) => `<option value="${key}" ${value === key ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select>`
     : field.type === 'textarea' ? `<textarea ${attributes}>${val(value)}</textarea>` : `<input type="${inputType}" ${attributes} value="${val(value)}">`;
-  return `<label class="f" for="${id}">${esc(field.label())}${control}</label>`;
+  return `<label class="f" for="${id}">${esc(field.label())}${control}${field.key === 'ref' ? '<span id="cf-ref-status" role="status"></span>' : ''}</label>`;
 }
 function profileIncompleteHTML(c) {
   const missing = missingProfileFields(c);
   return missing.length ? ui`<section class="profile-incomplete" id="profileIncomplete" role="status"><div><strong>基本資料未齊全</strong><span>${esc(ui('尚缺：{0}', missing.map(field => field.label()).join(ui('、'))))}</span></div><button type="button" class="btn small" data-action="edit-client">補齊資料</button></section>` : '';
 }
+function birthIdentity(dob) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || dob > today()) return '';
+  const date = new Date(dob + 'T00:00:00Z');
+  if (isNaN(date) || !date.toISOString().startsWith(dob + 'T')) return '';
+  const now = today();
+  const years = Number(now.slice(0, 4)) - Number(dob.slice(0, 4)) - Number(now.slice(5) < dob.slice(5));
+  return ui('{0}（{1} 歲）', fmtDate(dob), years);
+}
+function patientRefDOBHTML(c) {
+  const dob = birthIdentity(c.dob);
+  return `<span translate="no">${esc(c.ref || c.id)}</span>${dob ? ' · ' + esc(dob) : ''}`;
+}
+function patientStripHTML(c) {
+  if (!c) return '';
+  return `<div class="patient-strip"><strong translate="no">${esc(clientLabel(c))}</strong> · ${patientRefDOBHTML(c)}</div>`;
+}
 function profileDetailsHTML(c, identity = false) {
   const fields = PROFILE_FIELDS.filter(field => (identity ? ['dob', 'sex'].includes(field.key) : !['name', 'ref', 'dob', 'sex'].includes(field.key)) && String(c[field.key] ?? '').trim());
   return fields.length ? `<dl class="${identity ? 'client-demographics' : 'profile-facts'}">${fields.map(field => {
-    const value = field.options ? field.options().find(([key]) => key === c[field.key])?.[1] || c[field.key] : field.type === 'date' ? fmtDate(c[field.key]) : c[field.key];
+    const value = field.options ? field.options().find(([key]) => key === c[field.key])?.[1] || c[field.key] : field.key === 'dob' ? birthIdentity(c.dob) : field.type === 'date' ? fmtDate(c[field.key]) : c[field.key];
     return `<div><dt>${esc(field.label())}</dt><dd>${esc(value)}</dd></div>`;
   }).join('')}</dl>` : '';
 }
@@ -1959,7 +1979,7 @@ document.addEventListener('keydown', e => {
 });
 function ask(message, okLabel = ui('刪除')) {
   return new Promise(res => {
-    const m = modal(ui`<h3>確認操作</h3><p style="margin:0">${esc(message)}</p>
+    const m = modal(ui`${patientStripHTML(cur())}<h3>確認操作</h3><p style="margin:0">${esc(message)}</p>
       <div class="row" style="justify-content:flex-end"><button class="btn" id="askNo">取消</button><button class="btn danger solid" id="askYes">${esc(okLabel)}</button></div>`, res);
     m.querySelector('#askNo').onclick = () => closeModal(false);
     m.querySelector('#askYes').onclick = () => closeModal(true);
@@ -1973,7 +1993,7 @@ function validateAppSettings(raw) {
   return { version: 1, requiredFields: [...raw.requiredFields] };
 }
 function localStore() {
-  const KEY = 'vision-rehab-notes-v1';
+  const KEY = $('#integratedRecords[data-demo]') ? 'ezemr-pages-demo-v1' : 'vision-rehab-notes-v1';
   let mem = { clients: {}, sessions: {} };
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch (_) {}
@@ -2622,7 +2642,7 @@ function modalCopyIntro() {
 let pendingHandle = null;
 // Chrome/Edge always save into the record folder. Browser storage is only for browsers without folder access.
 async function initStore() {
-  if (!window.showDirectoryPicker) return localStore();
+  if ($('#integratedRecords[data-demo]') || !window.showDirectoryPicker) return localStore();
   const h = await idbGet('root');
   if (h) {
     let granted = false;
@@ -2925,7 +2945,7 @@ async function offerDraftRecovery() {
   if (store !== source) return;
   const saved = records.find(record => record.id === copy.recordId);
   const newer = saved && stamp(saved.updated) > stamp(copy.baseUpdated);
-  const m = modal(`<h3>${ui('找到上次沒有儲存的紀錄')}</h3>
+  const m = modal(`${patientStripHTML(client)}<h3>${ui('找到上次沒有儲存的紀錄')}</h3>
     <p>${esc(clientLabel(client))} · ${esc(copy.date)} · ${esc(visitLabel(copy.visit))}</p>
     <p>${esc(ui('自動暫存時間：{0}', new Date(copy.copiedAt).toLocaleString(language)))}</p>
     <p class="note">${ui('這份暫存只在此裝置的瀏覽器中，尚未儲存為病歷。')}</p>
@@ -3717,7 +3737,7 @@ function blockLinkedUntick(id, source, training = false) {
   const rows = [...document.querySelectorAll('#clinicalLinks [data-clinical-link]')].filter(row => [...row.querySelectorAll('[data-clinical="interventions"]:checked')].some(input => input.value === id));
   if (!rows.length) return false;
   source.checked = true;
-  const m = modal(`<h3>${ui('前往相關問題')}</h3><p>${training ? ui('此復健項目已連結下列問題，請在問題內解除連結。') : ui('此策略已連結下列問題，請在問題內解除連結。')}</p><div class="linked-problems">${rows.map(row => `<button type="button" class="btn" data-linked-problem="${esc(row.querySelector('[data-clinical="symptom"]').id)}">${esc(row.querySelector('[data-clinical="symptom"]').value || row.querySelector('legend').textContent)}</button>`).join('')}</div>`);
+  const m = modal(`${patientStripHTML(cur())}<h3>${ui('前往相關問題')}</h3><p>${training ? ui('此復健項目已連結下列問題，請在問題內解除連結。') : ui('此策略已連結下列問題，請在問題內解除連結。')}</p><div class="linked-problems">${rows.map(row => `<button type="button" class="btn" data-linked-problem="${esc(row.querySelector('[data-clinical="symptom"]').id)}">${esc(row.querySelector('[data-clinical="symptom"]').value || row.querySelector('legend').textContent)}</button>`).join('')}</div>`);
   m.querySelectorAll('[data-linked-problem]').forEach(button => button.onclick = () => { const target = button.dataset.linkedProblem; closeModal(); navigateEditor(document.getElementById(target)); });
   return true;
 }
@@ -3818,12 +3838,17 @@ function renderClients() {
   $('#clientSearch').removeAttribute('aria-activedescendant');
   const recent = !query && document.activeElement === $('#clientSearch') ? recentClientIds().slice(0, 5).map(id => clients.find(client => client.id === id)) : [];
   if (!query && !recent.length) { list.innerHTML = ''; $('#clientSearchStatus').textContent = ''; closeClientSearch(); return; }
-  const shown = query ? clients.filter(c => [clientLabel(c), c.id, c.ref, c.nationalId, ...(c.refAliases || []), c.dx].join(' ').toLocaleLowerCase().includes(query)) : recent;
+  const shown = query ? clients.filter(c => {
+    const dob = String(c.dob || '');
+    return [clientLabel(c), c.id, c.ref, c.nationalId, ...(c.refAliases || []), c.dx, c.phone,
+      dob, dob.replaceAll('-', '/'), dob.replaceAll('-', ''), dob.replace(/-0?/g, '/'), dob && fmtDate(dob)]
+      .join(' ').toLocaleLowerCase().includes(query);
+  }) : recent;
   $('#clientSearchStatus').textContent = !query ? ui('最近開啟') : shown.length > 8 ? ui('顯示前 {0} 筆，共 {1} 筆；請縮小搜尋範圍。', 8, shown.length) : ui('找到 {0} 位個案', shown.length);
   list.innerHTML = !shown.length ? ui('<span class="muted">沒有符合條件的個案，請修改搜尋文字。</span>') : shown.slice(0, 8).map((c, index) => `
     <button class="client-btn" id="client-result-${index}" role="option" tabindex="-1" data-action="pick" data-id="${esc(c.id)}" aria-selected="false" aria-current="${c.id === curId}">
-      <span class="nm">${esc(clientLabel(c))}</span>
-      <span class="meta">${esc(c.ref || c.id)}</span>
+      <span class="nm" translate="no">${esc(clientLabel(c))}</span>
+      <span class="meta">${patientRefDOBHTML(c)}</span>
     </button>`).join('');
   const open = $('#patientSearch').contains(document.activeElement);
   $('#clientSearchPopup').hidden = !open;
@@ -4288,7 +4313,7 @@ function itemForm(kind, key = null, fromEditor = false, duplicate = false, categ
   const seeds = assessment ? DEFAULT_PLAN.filter(item => !item.copm) : TRAIN;
   let base = '';
   const heading = assessment ? (creating ? ui('新增評估項目') : ui('編輯評估項目')) : (creating ? ui('新增復健項目') : ui('編輯復健項目'));
-  const m = modal(`<h3>${heading}</h3><form id="itemForm" class="item-form"></form>`);
+  const m = modal(`${patientStripHTML(cur())}<h3>${heading}</h3><form id="itemForm" class="item-form"></form>`);
   m.style.width = 'min(760px, 100%)';
   const form = m.querySelector('form');
   const readLabel = (value, previous) => value.trim() === labelText(previous) ? previous || '' : value.trim();
@@ -4420,7 +4445,7 @@ function carryContextForm() {
       for (const key of ['program', 'level']) if (!target[key]?.trim() && previous[key]) target[key] = previous[key];
     } });
   }
-  const m = modal(ui`<h3>沿用前次問題、目標與條件</h3><form id="carryContextForm" class="item-form">
+  const m = modal(ui`${patientStripHTML(cur())}<h3>沿用前次問題、目標與條件</h3><form id="carryContextForm" class="item-form">
     <p class="note">${esc(ui('沿用來源：{0}，請重新核對本次適用性。', fmtDate(source.date)))}</p>
     <p>逐項選擇仍適用的內容，只補入本次空白欄位；不沿用量測分數、症狀、已執行勾選或實際治療時間。</p>
     ${entries.length ? `<div>${entries.map((entry, index) => `<label class="pick"><input type="checkbox" name="carryContext" value="${index}">${esc(entry.label)}</label>`).join('')}</div>` : ui('<p class="note">沒有可沿用的問題或條件。</p>')}
@@ -4438,10 +4463,14 @@ function carryContextForm() {
 }
 let editorWorkflow = null, workflowEvents = null, workflowResize = null;
 const workflowKey = () => curId + '/' + (editing?.id || 'new');
+function workflowSummaryHTML(c, visit) {
+  return `<strong translate="no">${esc(clientLabel(c))}</strong> · <span translate="no">${esc(c.ref || c.id)}</span> · ${esc(visit)}`;
+}
 function editorWorkflowHTML(c, s) {
-  const identity = [clientLabel(c), c.ref || c.id, fmtDate(s.date), visitLabel(s.visit)].join(' · ');
+  const visit = [fmtDate(s.date), visitLabel(s.visit)].join(' · ');
+  const identity = [clientLabel(c), c.ref || c.id, visit].join(' · ');
   return ui`<nav class="workflow-bar" id="editorWorkflow" aria-label="病歷填寫導覽">
-    <div class="workflow-identity" title="${esc(identity)}"><span class="workflow-full-identity"><strong>${esc(clientLabel(c))}</strong><span>${esc(c.ref || c.id)}</span><span id="workflowVisit">${esc(s.date)} · ${visitLabel(s.visit)}</span></span><span class="workflow-summary" id="workflowSummary">${esc(identity)}</span></div>
+    <div class="workflow-identity" title="${esc(identity)}"><span class="workflow-full-identity"><strong translate="no">${esc(clientLabel(c))}</strong><span translate="no">${esc(c.ref || c.id)}</span><span id="workflowVisit">${esc(s.date)} · ${visitLabel(s.visit)}</span></span><span class="workflow-summary" id="workflowSummary">${workflowSummaryHTML(c, visit)}</span></div>
     <span id="workflowDirty" role="status">${esc(draftStatus())}</span>
     <div class="workflow-controls" ${s.visit === 'absent' ? 'hidden' : ''}>
     <button type="button" class="btn small workflow-sections-toggle" id="workflowSections" aria-expanded="false" aria-controls="workflowSteps">區段</button>
@@ -4592,8 +4621,9 @@ function setupEditorWorkflow(position) {
     if (!bar.isConnected) return;
     refreshDraftStatus();
     $('#workflowVisit').textContent = $('#s-date').value + ' · ' + visitLabel($('#s-visit').value);
-    const identity = [clientLabel(cur()), cur().ref || cur().id, fmtDate($('#s-date').value), visitLabel($('#s-visit').value)].join(' · ');
-    $('#workflowSummary').textContent = identity; $('.workflow-identity').title = identity;
+    const visit = [fmtDate($('#s-date').value), visitLabel($('#s-visit').value)].join(' · ');
+    $('#workflowSummary').innerHTML = workflowSummaryHTML(cur(), visit);
+    $('.workflow-identity').title = [clientLabel(cur()), cur().ref || cur().id, visit].join(' · ');
   };
   form.addEventListener('input', refreshStatus, options);
   form.addEventListener('change', () => { refreshStatus(); updateWorkflowItems(); }, options);
@@ -4892,7 +4922,7 @@ function assessmentResultForm(id, { selecting = false, newItem = false, phase = 
   const state = { draft: clone(baseline), items: clone(group.members.filter(item => newItem ? item.id === id : selecting || item.id === id || baseline.assess?.[item.id]?.done)), followup: new Map(), key: workflowKey() };
   state.draft.assess ||= {};
   for (const item of state.items) state.draft.assess[item.id] = { ...state.draft.assess[item.id], done: true };
-  const m = modal(`<h3>${esc(ui('編輯 {0} 的結果', assessmentTemplateLabel(group.primary)))}</h3>
+  const m = modal(`${patientStripHTML(cur())}<h3>${esc(ui('編輯 {0} 的結果', assessmentTemplateLabel(group.primary)))}</h3>
     <form id="assessmentResultForm" class="item-form" novalidate><div id="assessmentEntries"></div>
       <p id="assessment-error" class="clinical-missing" role="alert" hidden></p><div class="row assessment-dialog-actions">
       <button type="button" class="btn" id="assessment-cancel">${ui('取消')}</button><button type="submit" class="btn app-primary" id="assessment-done">${ui('完成填寫')}</button></div></form>`, () => {
@@ -5178,7 +5208,7 @@ function trainingResultForm(id, { selecting = false, focusId = null } = {}) {
   editing = baseline;
   const state = { draft: clone(baseline), item, key: workflowKey() };
   state.draft.training[id] = { ...state.draft.training[id], on: true };
-  const m = modal(`<h3>${esc(ui('編輯 {0} 的結果', labelText(item.label)))}</h3><form id="trainingResultForm" class="item-form" novalidate>
+  const m = modal(`${patientStripHTML(cur())}<h3>${esc(ui('編輯 {0} 的結果', labelText(item.label)))}</h3><form id="trainingResultForm" class="item-form" novalidate>
     ${trainingEntryHTML(item, state.draft)}<p id="training-notice" class="note" role="status" hidden></p><p id="training-error" class="clinical-missing" role="alert" hidden></p>
     <div class="row training-dialog-actions"><button type="button" class="btn" id="training-cancel">${ui('取消')}</button><button type="submit" class="btn app-primary" id="training-done">${ui('完成')}</button></div></form>`, () => {
     trainingDialog = null;
@@ -5235,6 +5265,8 @@ function renderEditor() {
   const txBlocks = txItems.map(t => trainingSummaryHTML(t, s)).join('');
 
   $('#main').innerHTML = ui`
+    <section class="panel patient-banner"><div class="client-title"><h2 translate="no">${esc(clientLabel(c))}</h2><span class="client-ref" translate="no">${esc(c.ref || c.id)}</span></div>
+      ${profileDetailsHTML(c, true)}${c.dx ? `<p class="client-diagnosis" title="${esc(c.dx)}"><span class="eyebrow">${ui('診斷')}</span>${esc(c.dx)}</p>` : ''}</section>
     <div class="editor-head">
       <h2>${s.id ? ui('編輯復健紀錄') : ui('新增復健紀錄')}</h2>
       <p class="note save-hint">${store.kind === 'folder' ? ui('儲存到：') + esc(storageName()) + ' / ' + esc(store.folderOf?.(c.id) || safeName(c.ref || c.name || c.id)) + ui('。本次紀錄使用同名的 CSV、PDF 與 TXT。') : ui('瀏覽器模式：儲存後會下載 ZIP，內含個案資料夾與本次 CSV、PDF。若要直接寫入固定資料夾，請使用支援資料夾存取的 Chrome／Edge。')}</p>
@@ -5620,10 +5652,10 @@ function noteText(c, s, list = sessions) {
   if (s.nextDate) L.push(ui('下次復健：') + s.nextDate);
   return L.join('\n');
 }
-async function copyText(text) {
+async function copyText(c, text) {
   try { await navigator.clipboard.writeText(text); toast(ui('病歷已複製')); }
   catch (e) {
-    const m = modal(ui`<h3 aria-label="複製病歷">複製病歷${helpHTML(ui('複製病歷'), ui('請全選並按 Ctrl+C／⌘C 複製。'))}</h3><textarea id="copyBox" aria-label="病歷內容" style="min-height:300px">${esc(text)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn" id="cClose">關閉</button></div>`);
+    const m = modal(ui`${patientStripHTML(c)}<h3 aria-label="複製病歷">複製病歷${helpHTML(ui('複製病歷'), ui('請全選並按 Ctrl+C／⌘C 複製。'))}</h3><textarea id="copyBox" aria-label="病歷內容" style="min-height:300px">${esc(text)}</textarea><div class="row" style="justify-content:flex-end"><button class="btn" id="cClose">關閉</button></div>`);
     const b = m.querySelector('#copyBox'); b.focus(); b.select(); m.querySelector('#cClose').onclick = closeModal;
   }
 }
@@ -5657,7 +5689,7 @@ function eyeSurgerySummary(c, sep = '; ') {
 function clientForm(c) {
   if (view === 'edit' && editing) editing = collectSession();
   const isNew = !c; c = c || { name: '', ref: '', dob: '', doi: '', dx: '' };
-  const m = modal(ui`<h3>${isNew ? ui('新增個案') : ui('編輯個案')}</h3>
+  const m = modal(ui`${patientStripHTML(isNew ? null : c)}<h3>${isNew ? ui('新增個案') : ui('編輯個案')}</h3>
     <form id="cForm" novalidate style="display:flex;flex-direction:column;gap:12px">
       <div class="grid">${requiredProfileFields().map(field => profileFieldHTML(field, c)).join('')}</div>
       ${PROFILE_FIELDS.some(field => !appSettings.requiredFields.includes(field.key)) ? `<details ${PROFILE_FIELDS.some(field => !appSettings.requiredFields.includes(field.key) && String(c[field.key] ?? '').trim()) ? 'open' : ''}><summary>${ui('其他基本資料（選填）')}</summary><div class="grid">${PROFILE_FIELDS.filter(field => !appSettings.requiredFields.includes(field.key)).map(field => profileFieldHTML(field, c)).join('')}</div></details>` : ''}
@@ -5703,6 +5735,12 @@ function clientForm(c) {
     keepDraftNow();
     clients = clients.filter(x => x.id !== c.id); curId = recentClientIds()[0] || clients[0]?.id || null; view = 'sessions'; await loadSessions(); rememberClient(curId); renderClients(); renderMain(); toast(ui('個案已刪除'));
   };
+  const duplicateRef = ref => ref && clients.some(other => other.id !== c.id && safeName(other.ref || other.id).toLocaleLowerCase() === safeName(ref).toLocaleLowerCase());
+  const refInput = m.querySelector('#cf-ref');
+  refInput.setAttribute('aria-describedby', 'cf-ref-status');
+  refInput.addEventListener('input', () => {
+    m.querySelector('#cf-ref-status').textContent = duplicateRef(refInput.value.trim()) ? ui('此病歷號已被使用，請輸入不同的病歷號。') : '';
+  });
   m.querySelector('#cForm').onsubmit = async e => {
     e.preventDefault();
     const profile = Object.fromEntries(PROFILE_FIELDS.map(field => [field.key, $('#cf-' + field.key).value.trim()]));
@@ -5715,7 +5753,7 @@ function clientForm(c) {
     }
     if (!m.querySelector('#cForm').reportValidity()) return;
     const ref = profile.ref ?? c.ref ?? '';
-    if (ref && clients.some(other => other.id !== c.id && safeName(other.ref || other.id).toLocaleLowerCase() === safeName(ref).toLocaleLowerCase())) { toast(ui('此病歷號已被使用，請輸入不同的病歷號。')); $('#cf-ref')?.focus(); return; }
+    if (duplicateRef(ref)) { toast(ui('此病歷號已被使用，請輸入不同的病歷號。')); $('#cf-ref')?.focus(); return; }
     const source = isNew ? clients.find(other => other.id === $('#cf-template-source').value) : null;
     const obj = isNew ? { id: uid('c'), plan: source ? clone(source.plan) : newClientPlan(), trainingPlan: clone(source ? trainingPlan(source) : TRAIN), created: today() } : clone(c);
     Object.assign(obj, { name: c.name || '', ref: c.ref || '', dob: c.dob || '', ...profile, doi: $('#cf-doi').value, dx: $('#cf-dx').value.trim(), medicalHistory: $('#cf-history').value.trim(), referral: $('#cf-referral').value.trim(),
@@ -6953,10 +6991,10 @@ document.addEventListener('click', async e => {
     } finally { savingSession = false; buttons.forEach(entry => { entry.button.disabled = false; entry.label.textContent = entry.text; }); renderCommands(); }
     const i = sessions.findIndex(x => x.id === s.id); if (i >= 0) sessions[i] = s; else sessions.push(s);
     removeCurrentDraft(); dirty = false; editing = null; view = 'sessions'; sessionFilter = { visit: '', from: '', to: '' }; renderMain();
-    toast(store.kind === 'folder' ? copyLastError || ui('已將病歷與可列印副本存入「{0}」（CSV、PDF、TXT）。', `${storageName()} / ${store.folderOf(curId)}`) : ui('已開始下載病歷與可列印副本，請在下載位置確認並保存（ZIP，內含 CSV、PDF）。'));
+    toast(ui('已儲存：{0}', [clientLabel(c), fmtDate(s.date), visitLabel(s.visit)].join(' · ')) + ' ' + (store.kind === 'folder' ? copyLastError || ui('已將病歷與可列印副本存入「{0}」（CSV、PDF、TXT）。', `${storageName()} / ${store.folderOf(curId)}`) : ui('已開始下載病歷與可列印副本，請在下載位置確認並保存（ZIP，內含 CSV、PDF）。')));
   }
-  else if (a === 'copy-editing') copyText(noteText(c, collectSession()));
-  else if (a === 'copy-session') copyText(noteText(c, sessions.find(s => s.id === b.dataset.id)));
+  else if (a === 'copy-editing') copyText(c, noteText(c, collectSession()));
+  else if (a === 'copy-session') copyText(c, noteText(c, sessions.find(s => s.id === b.dataset.id)));
   else if (a === 'export-session') { await exportSessionPair(sessions.find(x => x.id === b.dataset.id)); }
   else if (a === 'del-session') {
     const s = sessions.find(x => x.id === b.dataset.id);
@@ -7030,7 +7068,11 @@ $('#clientSearch').addEventListener('keydown', e => {
   const options = [...$('#clientList').querySelectorAll('.client-btn')];
   if (!options.length) return;
   e.preventDefault();
-  if (e.key === 'Enter') { options[clientSearchIndex]?.click(); return; }
+  if (e.key === 'Enter') {
+    const singleMatch = options.length === 1 && $('#clientSearch').value.trim();
+    options[clientSearchIndex < 0 && singleMatch ? 0 : clientSearchIndex]?.click();
+    return;
+  }
   clientSearchIndex = e.key === 'ArrowDown' ? (clientSearchIndex + 1) % options.length : (clientSearchIndex < 0 ? options.length - 1 : (clientSearchIndex - 1 + options.length) % options.length);
   options.forEach((option, index) => option.setAttribute('aria-selected', String(index === clientSearchIndex)));
   $('#clientSearch').setAttribute('aria-activedescendant', options[clientSearchIndex].id);
@@ -7055,7 +7097,15 @@ window.addEventListener('beforeunload', e => { if (dirty || savingSession || sav
 
 function renderStorageStatus() {
   const st = $('#storeStatus');
-  $('#integratedDataNotice').hidden = store.kind !== 'local' || !$('#integratedRecords');
+  const demo = !!$('#integratedRecords[data-demo]');
+  $('#demoNotice').hidden = !demo;
+  if (demo) {
+    $('#demoNotice span').textContent = ui('示範網站使用虛構個案。資料保留在這個瀏覽器中，請勿輸入真實病人資料。');
+    const link = $('#demoNotice a');
+    link.href = 'https://github.com/ian030590/EzEMR#readme';
+    link.textContent = ui('下載 EzEMR.html 的說明');
+  }
+  $('#integratedDataNotice').hidden = demo || store.kind !== 'local' || !$('#integratedRecords');
   $('#integratedDataConnect').hidden = !window.showDirectoryPicker;
   $('#changeFolder').hidden = !window.showDirectoryPicker;
   $('#reloadStorage').hidden = store.kind !== 'folder' || store.root.deferred;

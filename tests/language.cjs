@@ -33,7 +33,7 @@ const withoutHelp = node => { const label = node.cloneNode(true); label.querySel
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), found = [];
       while (walker.nextNode()) {
         const node = walker.currentNode;
-        if (!node.parentElement.closest('script, style, textarea, [data-language-names]') && /\p{Script=Han}/u.test(node.nodeValue)) found.push(node.nodeValue.trim());
+        if (!node.parentElement.closest('script, style, textarea, [data-language-names], [translate="no"]') && /\p{Script=Han}/u.test(node.nodeValue)) found.push(node.nodeValue.trim());
       }
       for (const node of element.querySelectorAll('[title], [aria-label], [placeholder]')) {
         for (const name of ['title', 'aria-label', 'placeholder']) {
@@ -154,6 +154,11 @@ const withoutHelp = node => { const label = node.cloneNode(true); label.querySel
       assert.equal(await page.locator('aside, #railToggle').count(), 0);
       const searchText = await page.locator('#clientSearch').evaluate(node => [node.placeholder, node.getAttribute('aria-label') || ''].join(' '));
       assert.equal(/\p{Script=Han}/u.test(searchText), !en, 'Search accessible text follows the selected language');
+      const ref = await page.evaluate(() => cur().ref || cur().id);
+      await page.evaluate(() => clientForm());
+      await page.locator('#cf-ref').fill(ref);
+      assert.equal(await page.locator('#cf-ref-status').innerText(), en ? 'This medical record number is already in use. Enter a different number.' : '此病歷號已被使用，請輸入不同的病歷號。');
+      await page.keyboard.press('Escape');
       await page.locator('#clientSearch').fill('no matching patient');
       assert.equal(await page.locator('#clientSearchPopup').isVisible(), true);
       assert.equal(await page.locator('#clientSearch').getAttribute('aria-expanded'), 'true');
@@ -512,6 +517,9 @@ const withoutHelp = node => { const label = node.cloneNode(true); label.querySel
       });
       assert.equal(await page.locator('[data-action="carry-context"]').isVisible(), true);
       await page.locator('[data-action="carry-context"]').click();
+      const name = await page.evaluate(() => clientLabel(cur()));
+      assert.equal(await page.locator('.patient-banner h2').textContent(), name);
+      assert.equal(await page.locator('.patient-strip strong').textContent(), name);
       await page.locator('#carryContextForm [type="submit"]').click();
       assert.equal(await page.locator('#carry-error').isVisible(), true);
       if (locale === 'en') await checkEnglish('.modal');

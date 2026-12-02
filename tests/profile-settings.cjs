@@ -28,7 +28,7 @@ const fields = ['name', 'ref', 'nationalId', 'dob', 'sex', 'smoking', 'alcohol',
           const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), found = [];
           while (walker.nextNode()) {
             const text = walker.currentNode;
-            if (!text.parentElement.closest('textarea, script, style, [data-language-names]') && /\p{Script=Han}/u.test(text.nodeValue)) found.push(text.nodeValue.trim());
+            if (!text.parentElement.closest('textarea, script, style, [data-language-names], [translate="no"]') && /\p{Script=Han}/u.test(text.nodeValue)) found.push(text.nodeValue.trim());
           }
           for (const element of node.querySelectorAll('[title], [aria-label], [placeholder]')) {
             for (const attr of ['title', 'aria-label', 'placeholder']) {

@@ -14,6 +14,8 @@ EzEMR supports English and Traditional Chinese. `EzEMR.html` is the generated di
 
 See the [field-by-field user manual (Traditional Chinese)](USER_MANUAL.zh-TW.md) for field meanings, expected input, units, ranges, and examples.
 
+[Try the browser demo](https://ian030590.github.io/EzEMR/) with eight fictional clients. Changes stay in your browser. Use fictional data only.
+
 ## 🗂 Features
 
 - Add measures directly to a selected assessment for this record, or include them in the client's template for future tracking. Choose EyeDot Trainer as an oculomotor activity and add custom activities, adaptation plans, and compensation plans.
@@ -421,3 +423,9 @@ Every interface feature must include both Traditional Chinese and English. The t
 The tests fail if client records are embedded in `EzEMR.html`. They create synthetic clients in isolated browser contexts. `imports.cjs` also opens the published HTML directly from disk, then uses separate folders for synthetic Excel and legacy SOAP imports. Its bilingual checks cover import reports, errors, source labels, dates, duplicate records, and archive exclusion. Native operating-system folder dialogs and clinical suitability are outside automated coverage.
 
 The translation gate excludes non-executable JSON data and verifies embedded Metro and Excel libraries against pinned SHA-256 hashes. Application scripts, import messages, accessible names, and built-in assessment label pairs remain subject to translation checks. Sheet names and column headers of the source workbook are data identifiers and stay unchanged in both languages. Regression probes confirm that untranslated UI and modified vendor scripts still fail the gate.
+
+### Verify the client before entering a record
+
+The editor opens with the client's name, record number, date of birth and age. The name stays in the navigation bar as you scroll. Record dialogs repeat the identity, and the save message includes the name and visit date. Search by name, record number, national ID, phone, diagnosis or birthday. Press Enter for a single match. For several matches, compare record numbers and birthdays before choosing. When entering a client, a duplicate record number displays a message below the field.
+
+These changes draw on sections 4.2, 4.2.1, 4.2.2 and 4.2.7 (figure 30) of *Development of a Rehabilitation Management Information System: A Case Study of National Taiwan University Hospital Yunlin Branch* (2012, translated title). EzEMR records observations without assigning severity. Scheduling, billing and staff roles are outside its single-user rehabilitation record workflow.
