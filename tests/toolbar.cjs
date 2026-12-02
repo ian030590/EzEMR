@@ -95,7 +95,8 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
     assert.equal(await page.locator('#s-subj').inputValue(), '失敗後仍保留的草稿');
     assert.equal(await page.locator('#toolbarSave').isEnabled(), true);
     assert.equal(await page.locator('#toolbarSave svg').count(), 1);
-    assert.match(await page.locator('#fileMenu [data-action="save-session"]').innerText(), /Ctrl\+S/);
+    const saveShortcut = await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S');
+    assert.equal(await page.locator('#fileMenu [data-action="save-session"] kbd').textContent(), saveShortcut);
     await action('cancel-edit').click(); await page.waitForSelector('#askNo'); await page.keyboard.press('Escape');
     assert.equal(await page.locator('#s-subj').inputValue(), '失敗後仍保留的草稿');
     await page.evaluate(() => {

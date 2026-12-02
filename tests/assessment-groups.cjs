@@ -337,7 +337,13 @@ const ordered = (text, terms) => {
         await discard(); await page.locator('#tab-plan').click();
         assert.equal(await page.locator(`[data-initial="${added.id}"]`).isChecked(), true);
         await page.locator('[data-action="item-edit"][data-id="custom_group"]').click();
-        await page.locator('#item-category').focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Tab');
+        const category = page.locator('#item-category');
+        assert.equal(await category.inputValue(), 'visual');
+        await category.focus();
+        // Playwright's synthetic keys cannot drive the native macOS select menu.
+        if (await page.evaluate(() => /Mac/.test(navigator.platform))) await category.selectOption('functional');
+        else await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('Tab');
         assert.equal(await page.locator('#item-category').inputValue(), 'functional');
         await page.locator('#itemForm [type="submit"]').click(); await page.waitForSelector('#itemForm', { state: 'detached' });
         await page.locator('[data-action="item-edit"][data-id="copm"]').click();

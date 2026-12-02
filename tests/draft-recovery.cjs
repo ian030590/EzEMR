@@ -76,7 +76,8 @@ const { openAssessment, completeAssessment } = require('./lib/assessments.cjs');
       const prompt = await page.locator('.modal').innerText();
       assert.ok(prompt.includes('Synthetic draft client') && prompt.includes(expected.date));
       assert.ok(prompt.includes(await page.evaluate(visit => visitLabel(visit), expected.visit)));
-      assert.ok(prompt.includes(await page.evaluate(time => new Date(time).toLocaleString(language), metadata.copiedAt)));
+      const copiedAt = await page.evaluate(() => new Date(readDraftCopies()[0].copiedAt).toLocaleString(language));
+      assert.ok(prompt.includes(copiedAt), JSON.stringify({ prompt, expectedTimestamp: copiedAt }));
       for (const theme of ['light', 'dark']) for (const width of [320, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(theme => { document.documentElement.dataset.theme = theme; renderTheme(); }, theme);

@@ -29,6 +29,8 @@ const output = path.join(root, '.tmp', 'verification', 'therapist-workflow');
       page.on('pageerror', error => errors.push(error.message));
       const url = `http://127.0.0.1:${server.address().port}/`;
       const go = async step => {
+        // The scroll handler updates the compact bar on the next animation frame.
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         const toggle = page.locator('#workflowSections');
         if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
         await page.locator(`[data-workflow-go="${step}"]`).click();
