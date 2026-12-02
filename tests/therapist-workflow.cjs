@@ -28,12 +28,13 @@ const output = path.join(root, '.tmp', 'verification', 'therapist-workflow');
       page.setDefaultTimeout(10000);
       page.on('pageerror', error => errors.push(error.message));
       const url = `http://127.0.0.1:${server.address().port}/`;
-      const go = async step => {
-        // The scroll handler updates the compact bar on the next animation frame.
-        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-        const toggle = page.locator('#workflowSections');
-        if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
-        await page.locator(`[data-workflow-go="${step}"]`).click();
+      const stageField = async phase => {
+        await openAssessment(page, 'st_npc');
+        const label = await page.evaluate(phase => phaseLabel(phase), phase);
+        const stage = page.locator('.short-stage').filter({ has: page.getByText(label, { exact: true }) }).first();
+        const field = stage.locator('input, select, textarea').first();
+        await field.evaluate(node => node.scrollIntoView({ block: 'center' }));
+        await field.focus();
       };
       await context.route(/^https?:/, route => {
         if (route.request().url() === url) return route.continue();
@@ -54,30 +55,23 @@ const output = path.join(root, '.tmp', 'verification', 'therapist-workflow');
           const identity = await page.evaluate(({ caseIndex, recordIndex }) => {
             const entry = workflowCases[caseIndex];
             curId = entry.client.id; sessions = clone(entry.sessions); editing = clone(sessions[recordIndex]);
-            editing.sym = shapeSym(editing.sym, editing.visit); editorWorkflow = null; dirty = false; view = 'edit'; patientReady = true; renderMain(); scrollTo(0, 0);
+            editing.sym = shapeSym(editing.sym, editing.visit); dirty = false; view = 'edit'; patientReady = true; renderMain(); scrollTo(0, 0);
             return entry.client.ref;
           }, { caseIndex, recordIndex });
-          assert.match(await page.locator('.workflow-identity').innerText(), new RegExp(identity));
-          await go('reasoning');
-          await page.waitForTimeout(30);
-          const fixed = await page.locator('#editorWorkflow').boundingBox();
-          const chrome = await page.locator('#applicationBar').boundingBox();
-          assert.ok(fixed.y >= chrome.y + chrome.height - 2 && fixed.y < chrome.height + 30, 'Patient identity stays below application toolbar');
-          assert.match(await page.locator('#workflowPath').innerText(), /A/);
+          assert.match(await page.locator('.patient-banner').innerText(), new RegExp(identity));
         }
 
         await page.evaluate(() => {
           const entry = workflowCases.find(entry => entry.client.ref === 'DEMO-DIPLOPIA');
           curId = entry.client.id; sessions = clone(entry.sessions); editing = clone(entry.sessions.find(s => s.visit === 'baseline'));
-          editing.sym = shapeSym(editing.sym, editing.visit); editorWorkflow = null; dirty = false; view = 'edit'; renderMain();
+          editing.sym = shapeSym(editing.sym, editing.visit); dirty = false; view = 'edit'; renderMain();
         });
         await page.locator('#s-subj').fill('Workflow source problem');
         await page.locator('#useSubjectiveProblem').click();
         assert.equal(await page.locator('[data-unlink-subjective]').count(), 1);
         await page.locator('#s-subj').fill('Updated workflow source problem');
         assert.equal(await page.locator('[data-clinical="symptom"][readonly]').inputValue(), 'Updated workflow source problem');
-        await page.locator('#workflowAssessment').selectOption('st_npc');
-        await go('pre');
+        await stageField('pre');
         assert.match(await page.locator(':focus').evaluate(node => node.closest('.short-stage').querySelector('legend, summary').textContent), locale === 'en' ? /Pre 1/ : /訓練前 1/);
         await completeAssessment(page);
         await openTraining(page, 'ocular');
@@ -85,16 +79,14 @@ const output = path.join(root, '.tmp', 'verification', 'therapist-workflow');
         const score = page.locator('#tx-ocular-s1');
         await score.fill('79%');
         await completeTraining(page);
-        await go('post');
+        await stageField('post');
         assert.match(await page.locator(':focus').evaluate(node => node.closest('.short-stage').querySelector('legend, summary').textContent), locale === 'en' ? /Immediate post/ : /訓練後立即/);
         await completeAssessment(page);
-        await page.locator('#workflowBack').click();
-        assert.equal(await score.evaluate(node => document.activeElement === node), true);
+        await openTraining(page, 'ocular'); await score.focus();
         assert.equal(await score.inputValue(), '79%');
         await completeTraining(page);
 
         const beforeCollapse = await page.evaluate(() => JSON.stringify(collectSession().assess.st_npc));
-        assert.equal(await page.locator('[data-workflow-collapse="as-st_npc"]').count(), 0);
         await openAssessment(page, 'st_npc'); await page.keyboard.press('Escape');
         assert.equal(await page.locator('#ac-st_npc').isChecked(), true);
         assert.equal(await page.evaluate(() => JSON.stringify(collectSession().assess.st_npc)), beforeCollapse);
@@ -123,35 +115,27 @@ const output = path.join(root, '.tmp', 'verification', 'therapist-workflow');
         assert.equal(await page.locator('#ac-npc').isChecked(), false);
         assert.equal(await page.evaluate(() => collectSession().assess.npc), undefined, 'Confirmed clearing removes current results');
         assert.equal(await page.evaluate(() => JSON.stringify(collectSession().assess.st_npc)), sourceBeforeClear, 'Other measurements are retained');
-        await go('plan');
+        await page.locator('#s-plan').focus();
         assert.equal(await page.locator('#s-plan').evaluate(node => document.activeElement === node), true, 'Follow-up plan has a direct endpoint without scrolling through training');
-        assert.match(await page.locator('#workflowPath').innerText(), /P/);
 
         for (const theme of ['light', 'dark']) for (const width of [360, 768, 1440]) {
           await page.setViewportSize({ width, height: 1000 });
           await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
-          await page.locator('#workflowAssessment').selectOption('st_npc');
-          await go('post');
+          await stageField('post');
           const visible = await page.evaluate(() => {
             const active = document.activeElement, label = active.closest('label'), bar = document.querySelector('.modal').getBoundingClientRect();
-            const path = document.getElementById('workflowPath');
-            return { fits: document.documentElement.scrollWidth <= innerWidth, labelTop: label.getBoundingClientRect().top, inputBottom: active.getBoundingClientRect().bottom, barBottom: bar.top, path: path.textContent, pathTitle: path.title, compact: document.getElementById('editorWorkflow').classList.contains('is-compact'), pathOverflow: getComputedStyle(path).textOverflow, pathFits: path.scrollWidth <= path.clientWidth && path.scrollHeight <= path.clientHeight };
+            return { fits: document.documentElement.scrollWidth <= innerWidth, labelTop: label.getBoundingClientRect().top, inputBottom: active.getBoundingClientRect().bottom, barBottom: bar.top };
           });
           assert.equal(visible.fits, true, `${locale} ${theme} ${width}: no overflow`);
           assert.ok(visible.labelTop >= visible.barBottom - 2, 'Focused label stays inside the dialog');
           assert.ok(visible.inputBottom <= 1000, 'Focused input remains visible');
-          assert.match(visible.path, /NPC/);
-          if (visible.compact) {
-            assert.equal(visible.pathTitle, visible.path, 'The compact path retains the full item and stage in its title');
-            assert.equal(visible.pathOverflow, 'ellipsis');
-          } else assert.equal(visible.pathFits, true, 'The expanded path shows the current item and measurement stage without clipping');
           await page.keyboard.press('Tab');
           assert.equal(await page.locator(':focus').evaluate(node => getComputedStyle(node).outlineStyle), 'solid');
           if (width === 1440 || width === 360) await page.screenshot({ path: path.join(output, `${locale}-${theme}-${width}.png`) });
           await completeAssessment(page);
         }
         assert.deepEqual(errors, []); assert.deepEqual(outbound, []);
-        console.log(`PASS: ${locale}: all 24 demo records, fixed identity/path, pre/activity/post return, field labels, collapse, source problem and retained scores`);
+        console.log(`PASS: ${locale}: all 24 demo records, banner identity, pre/activity/post entry, field labels, source problem and retained scores`);
       } finally { await context.close(); }
     }
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }

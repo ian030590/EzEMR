@@ -98,7 +98,7 @@ async function assertHelpPlacement(page, selector) {
           await openAssessment(page, 'npc'); await assertHelpPlacement(page, '#assessmentResultForm'); await page.locator('#assessment-cancel').click();
         }
         assert.equal(await page.evaluate(() => noteText(cur(), collectSession())), before, 'Help does not change exported report content');
-        assert.equal(await page.locator('.save-hint').isVisible(), true);
+        assert.equal(await page.locator('.save-hint').count(), 0);
         assert.equal(await page.locator('#as-npc .assessment-empty').isVisible(), true);
         assert.equal(await page.locator('#main p.note').filter({ hasText: locale === 'en' ? /Reused from/ : /沿用來源/ }).isVisible(), true);
         assert.equal(await page.locator('#syc-' + await page.evaluate(() => editing.sym[0].id)).isVisible(), true);
@@ -139,7 +139,6 @@ async function assertHelpPlacement(page, selector) {
         await page.evaluate(() => { view = 'outcomes'; renderMain(); }); await checkWidths('#tabBody');
         await page.evaluate(() => { editing = clone(sessions[0]); view = 'edit'; renderMain(); });
         await page.locator('#s-subj').fill('Synthetic source problem'); await page.locator('#useSubjectiveProblem').click(); await checkWidths('#soapForm');
-        await page.locator('#s-obj').focus(); assert.equal(await page.locator('#workflowPath').innerText(), locale === 'en' ? 'O Assessment' : 'O 評估', 'Inline help does not leak into the workflow path');
         await openTraining(page, 'ocular'); await checkWidths('#trainingResultForm'); await page.locator('#training-cancel').click();
         await openAssessment(page, 'vf'); await checkWidths('#assessmentResultForm'); await page.locator('#assessment-cancel').click();
         await page.locator('#s-visit').selectOption('absent'); await checkWidths('#soapForm');

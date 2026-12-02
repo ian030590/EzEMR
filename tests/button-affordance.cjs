@@ -20,10 +20,10 @@ async function inspectScreen(page, label) {
   await page.waitForFunction(() => {
     const probe = document.createElement('span'); probe.style.setProperty('transition', 'none', 'important'); probe.style.color = 'var(--control-line)'; document.body.append(probe);
     const outline = getComputedStyle(probe).color; probe.remove();
-    return [...document.querySelectorAll('.btn')].filter(node => node.checkVisibility({ visibilityProperty: true }) && !node.disabled && !node.matches('.link, .x, .help-trigger, .workflow-steps .btn'))
+    return [...document.querySelectorAll('.btn')].filter(node => node.checkVisibility({ visibilityProperty: true }) && !node.disabled && !node.matches('.link, .x, .help-trigger'))
       .every(node => getComputedStyle(node).borderTopColor === outline);
   }).catch(async error => {
-    const borders = await page.evaluate(() => [...document.querySelectorAll('.btn')].filter(node => node.checkVisibility({ visibilityProperty: true }) && !node.disabled && !node.matches('.link, .x, .help-trigger, .workflow-steps .btn'))
+    const borders = await page.evaluate(() => [...document.querySelectorAll('.btn')].filter(node => node.checkVisibility({ visibilityProperty: true }) && !node.disabled && !node.matches('.link, .x, .help-trigger'))
       .map(node => ({ text: node.id || node.textContent.trim(), border: getComputedStyle(node).borderTopColor, token: getComputedStyle(node).getPropertyValue('--control-line'), hover: node.matches(':hover') })));
     throw new Error(`${label}: resting outlines did not settle: ${JSON.stringify(borders)}`, { cause: error });
   });
@@ -35,7 +35,7 @@ async function inspectScreen(page, label) {
     probe.remove();
     const buttons = [...document.querySelectorAll('.btn')].filter(visible).map(node => {
       const style = getComputedStyle(node);
-      return { label: node.id || node.textContent.trim(), disabled: node.disabled, borderless: node.matches('.link, .x, .help-trigger, .workflow-steps .btn'),
+      return { label: node.id || node.textContent.trim(), disabled: node.disabled, borderless: node.matches('.link, .x, .help-trigger'),
         width: style.borderTopWidth, border: style.borderTopColor, background: style.backgroundColor, color: style.color, radius: style.borderTopLeftRadius,
         opacity: style.opacity, cursor: style.cursor };
     });
@@ -49,7 +49,7 @@ async function inspectScreen(page, label) {
         return shadow.includes('inset') && lengths[0] >= 3 && lengths[1] === 0 && lengths[2] === 0;
       });
     }).map(node => node.id || node.className);
-    const borderless = [...document.querySelectorAll('.btn.link, .btn.x, .workflow-steps .btn, .app-chrome .tool-button, .command-menu button, .tab')].filter(visible)
+    const borderless = [...document.querySelectorAll('.btn.link, .btn.x, .app-chrome .tool-button, .command-menu button, .tab')].filter(visible)
       .map(node => [getComputedStyle(node).borderTopWidth, getComputedStyle(node).borderLeftWidth, getComputedStyle(node).borderRightWidth]);
     const help = [...document.querySelectorAll('.btn.help-trigger')].filter(visible).map(node => {
       const style = getComputedStyle(node); return [style.borderTopWidth, style.borderTopStyle, style.borderRadius];
@@ -105,8 +105,7 @@ async function inspectScreen(page, label) {
             await page.setViewportSize({ width, height: 844 });
             await inspectScreen(page, `${locale}/${theme}/${width}/${name}`);
             if (name === 'editor') {
-              assert.equal(await page.locator('.editor-head h2').innerText(), en ? 'Edit rehabilitation record' : '編輯復健紀錄');
-              assert.equal(await page.locator('.editor-head .eyebrow, .editor-head .chip').count(), 0);
+              assert.equal(await page.locator('.editor-head').count(), 0);
               const create = await page.locator('#useSubjectiveProblem').evaluate(node => {
                 const box = node.getBoundingClientRect(), parent = node.parentElement.getBoundingClientRect();
                 return { left: box.left - parent.left, width: box.width, parentWidth: parent.width, align: getComputedStyle(node).textAlign };
@@ -173,38 +172,13 @@ async function inspectScreen(page, label) {
         await screens('dashboard');
         await page.locator('#tab-outcomes').click(); await screens('progress');
         await page.locator('#tab-dashboard').click(); await action('open-session').click();
-        const hint = en ? 'After you jump to another section, use this to return to where you were.' : '跳到其他區段後，可用這個按鈕回到原本填寫的位置。';
-        const back = page.locator('#workflowBack');
-        assert.equal(await back.isDisabled(), true); assert.equal(await back.getAttribute('title'), hint);
-        assert.equal(await back.getAttribute('aria-describedby'), 'workflowBackHint');
-        assert.equal(await page.locator('#workflowBackHint').textContent(), hint); assert.equal(await page.locator('#workflowBackHint').getAttribute('hidden'), null);
         await screens('editor');
         const clearButtons = page.locator('[data-workflow-clear]:visible'); assert.ok(await clearButtons.count() >= 2);
         for (const clear of await clearButtons.all()) {
           assert.equal(await clear.evaluate(node => node.classList.contains('danger')), true);
           assert.equal(await clear.innerText(), en ? 'Clear results' : '清除結果');
         }
-        await page.locator('#s-subj').focus();
-        if (await page.locator('#workflowSections').isVisible() && await page.locator('#workflowSections').getAttribute('aria-expanded') === 'false') await page.locator('#workflowSections').click();
-        await page.locator('[data-workflow-go="plan"]').click();
-        assert.equal(await back.isDisabled(), false); assert.equal(await back.getAttribute('title'), null); assert.equal(await back.getAttribute('aria-describedby'), null);
-        assert.equal(await page.locator('#workflowBackHint').getAttribute('hidden'), '');
-        await back.click(); await page.waitForFunction(() => document.activeElement?.id === 's-subj');
-        const colors = await inspectScreen(page, `${locale}/active-card`);
-        if (await page.locator('#workflowSections').isVisible() && await page.locator('#workflowSections').getAttribute('aria-expanded') === 'false') await page.locator('#workflowSections').click();
-        await page.locator('[data-workflow-go="interview"]').hover();
-        await page.waitForFunction(color => getComputedStyle(document.querySelector('[data-workflow-go="interview"]')).backgroundColor === color, colors['accent-soft']);
-        assert.equal(await page.locator('[data-workflow-go="interview"]').getAttribute('aria-current'), 'location');
-        assert.equal(await page.locator('[data-workflow-go="interview"]').evaluate(node => getComputedStyle(node).borderBottomWidth), '3px');
-        assert.equal(await page.locator('[data-workflow-go="interview"]').evaluate(node => getComputedStyle(node).borderRadius), '0px', 'The workflow underline belongs to square navigation, not a rounded card');
-        await page.mouse.move(0, 0);
-        await page.locator('#workflowAssessment').selectOption('pursuit');
-        await page.waitForFunction(color => getComputedStyle(document.querySelector('#as-pursuit')).borderLeftColor === color, colors.accent);
-        const active = await page.locator('#as-pursuit').evaluate(node => {
-          const s = getComputedStyle(node); return { active: node.classList.contains('workflow-active'), shadow: s.boxShadow, left: s.borderLeftWidth, border: s.borderLeftColor };
-        });
-        assert.equal(active.active, true); assert.equal(active.shadow, 'none'); assert.equal(active.left, '1px');
-        assert.equal(active.border, colors.accent);
+        const colors = await inspectScreen(page, `${locale}/editor`);
         const clear = page.locator('[data-workflow-clear="as-pursuit"]');
         assert.equal(await clear.evaluate(node => getComputedStyle(node).color), colors.bad);
         await clear.click(); await page.locator('#askNo').click();
@@ -214,8 +188,7 @@ async function inspectScreen(page, label) {
         assert.equal(await page.evaluate(() => JSON.stringify({ client: cur(), sessions })), await page.evaluate(() => affordanceBaseline));
         await action('cancel-edit').click(); if (await page.locator('#askYes').count()) await page.locator('#askYes').click();
         await page.waitForSelector('.sess'); await action('new-session').click();
-        assert.equal(await page.locator('.editor-head h2').innerText(), en ? 'New rehabilitation record' : '新增復健紀錄');
-        assert.equal(await back.isDisabled(), true); assert.equal(await back.getAttribute('title'), hint);
+        assert.equal(await page.locator('.editor-head').count(), 0);
         assert.deepEqual(errors, []); assert.deepEqual(outbound, []);
         check(`${locale}: disabled return explanation disappears after navigation, Back returns to the field, active cards have no inset stripe, destructive clear retains confirmation, and stored clinical values stay unchanged; zero outbound requests/page errors`);
       } finally { await context.close(); }

@@ -114,7 +114,7 @@ const { completeTraining } = require('./training-modal.cjs');
         assert.equal(await link.locator('[value="ocular_sol"]').count(), 0, 'Removed historical items are not offered as new choices');
         const demoResults = await page.evaluate(texts => texts.map(text => {
           const parsed = readRecordCSV(text), { client, session } = parsed;
-          clients = [client]; curId = client.id; sessions = [session]; editing = clone(session); editing.sym = shapeSym(editing.sym, editing.visit); editorWorkflow = null; view = 'edit'; renderMain();
+          clients = [client]; curId = client.id; sessions = [session]; editing = clone(session); editing.sym = shapeSym(editing.sym, editing.visit); view = 'edit'; renderMain();
           const before = JSON.stringify(session.clinicalLinks), collected = collectSession();
           collected.id = session.id; validateRecord(client, collected);
           const restored = readRecordCSV(sessionCSV(client, collected)).session;

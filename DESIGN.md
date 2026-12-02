@@ -207,7 +207,7 @@ EzEMR looks like a well-kept outpatient form. Sections are printed boxes on a pa
 
 It should feel precise, quiet and trustworthy. Precise: numbers align, signed changes show their sign, and every stage has a fixed color. Quiet: one teal accent, flat surfaces, no ornament, and emphasis spent only where something is selected, current or needs attention. Trustworthy: the screen states what it knows and nothing more. Change colors show direction without implying a verdict, warnings stay visible, and the same control looks the same everywhere.
 
-The density is that of a working clinical tool. Desktop forms run edge to edge in fluid grids, and sticky chrome keeps the client and the current place in view while long records scroll. Nothing animates beyond a 150ms border or background change. The system is built on Metro UI 5.1.20, whose variables are mapped onto these tokens. Everything is embedded in a single offline HTML file.
+The density is that of a working clinical tool. Desktop forms run edge to edge in fluid grids, and sticky chrome keeps search and Save in view while long records scroll. Nothing animates beyond a 150ms border or background change. The system is built on Metro UI 5.1.20, whose variables are mapped onto these tokens. Everything is embedded in a single offline HTML file.
 
 **Key Characteristics:**
 
@@ -224,9 +224,9 @@ The palette is mostly cool grey-greens, with a single teal accent and a small, f
 
 ### Primary
 
-- **Clinic Teal** (`--accent`): the only accent. Used for the solid primary action in an area (Save, New record, Done, Add assessment), the selected tab underline, the selected pick tile's text and border, focus rings, links, the current workflow step, the S/O/A/P letters and the end-of-session score. In dark mode it becomes a light mint so it keeps its contrast.
+- **Clinic Teal** (`--accent`): the only accent. Used for the solid primary action in an area (Save, New record, Done, Add assessment), the selected tab underline, the selected pick tile's text and border, focus rings, links, the S/O/A/P letters and the end-of-session score. In dark mode it becomes a light mint so it keeps its contrast.
 - **On Teal** (`--accent-ink`): text and icons on solid Clinic Teal.
-- **Teal Wash** (`--accent-soft`): tinted backgrounds for selected pick tiles, menu and tool-button hover, the current workflow step, S/O/A/P letter badges and end-of-session score tiles.
+- **Teal Wash** (`--accent-soft`): tinted backgrounds for selected pick tiles, menu and tool-button hover, S/O/A/P letter badges and end-of-session score tiles.
 
 ### Secondary
 
@@ -267,7 +267,7 @@ The palette is mostly cool grey-greens, with a single teal accent and a small, f
 ### Hierarchy
 
 - **Display** (700, `clamp(1.6rem, 2.4vw, 2rem)`, 1.25): the welcome-screen title only, capped at 25ch.
-- **Headline** (700, `clamp(1.5rem, 1.3rem + .4vw, 1.75rem)`, 1.25): screen titles such as the connect screen, the editor heading and the client's name in the summary.
+- **Headline** (700, `clamp(1.5rem, 1.3rem + .4vw, 1.75rem)`, 1.25): screen titles such as the connect screen and the client's name in the summary.
 - **Title** (700, 1.25rem, 1.25): section titles inside panels and SOAP section headings.
 - **Subtitle** (700, 1.125rem, 1.25): dashboard headings, session dates on record cards, the brand mark, and symptom names in the clinical map.
 - **Body** (400, 1rem, 1.45; 1.4 in English): notes, clinical text and descriptions. Prose blocks cap at 52–75ch.
@@ -289,7 +289,7 @@ The page is a fluid, full-width working surface with no centered max-width conta
 
 Inside panels, fields use auto-fit grids (`minmax(180px, 1fr)`, 16px gap) with each label above its control. Score tiles use auto-fit at 140–150px. A SOAP section is a two-column grid: a 44px letter badge, then the content. It stacks at 560px. Rehabilitation records show the history and the symptom chart side by side at 1200px and wider (`1fr` and `minmax(300px, .75fr)`), and stacked below that. Dialogs are 520px wide by default and 900px for assessment and training entry, with a sticky action row at the bottom.
 
-While editing, the workflow bar sticks below the application bar. It keeps the client, record number, visit date and type, edit state and the current SOAP/item/stage path visible. Near the top of the editor its steps wrap onto further lines, so every step stays visible in both languages. Once it is stuck it collapses to one compact row (no taller than 64px on desktop): identity, path, save state, a Sections toggle, the assessment picker and Return to previous entry. Its space in the page flow stays constant, so collapsing never shifts the content. At 860px and below the application bar scrolls away while editing; only the workflow bar sticks, and its compact form carries its own Save.
+The editor opens with the client’s name, record number, date of birth and age, followed by sex and diagnosis when available. The diagnosis takes the remaining width and truncates to one line. Its title contains the full text.
 
 Wide tables scroll sideways inside a bordered, focusable wrapper with a sticky first column. Inside a panel that already has a border, as in Progress tracking, the wrapper drops its own border. Below 560px they add a scroll hint. In the client summary, the two history disclosures sit side by side at 700px and wider.
 
@@ -298,8 +298,6 @@ Spacing follows a 4px base: 4, 8, 12, 16, 20, 24 and 32px, with 8px as the stand
 ### Named Rules
 
 **The 44px Target Rule.** Every interactive control (buttons, inputs, selects, tabs, pick tiles, menu items, summaries) keeps a minimum 44px target at every width. Small help triggers extend an invisible 44px hit area.
-
-**The Sticky Context Rule.** On long forms, where the user is stays visible. The application bar and the editor's workflow bar stick to the top, so client, visit and current section are never lost while scrolling. On narrow screens the workflow bar alone carries this context, so the sticky area stays small.
 
 ## Elevation & Depth
 
@@ -317,7 +315,7 @@ The system is flat. Panels, cards, record items and tiles rest on the page with 
 
 ## Shapes
 
-Corners are gently rounded and grow with the size of the object. Small marks are nearly square: chips 2px, keyboard keys 3px, score tiles and list rows 4px. Controls (buttons, inputs, selects, pick tiles, menus) use 6px. Containers (panels, record cards, folded sections, the workflow bar) use 8px. The folder preview uses 10px and dialogs 14px. The only full circle is the small "?" help trigger. Borders are 1px throughout. Field Outline borders controls, and Rule Line borders containers. A selected tile switches its border to Clinic Teal.
+Corners are gently rounded and grow with the size of the object. Small marks are nearly square: chips 2px, keyboard keys 3px, score tiles and list rows 4px. Controls (buttons, inputs, selects, pick tiles, menus) use 6px. Containers (panels, record cards, folded sections) use 8px. The folder preview uses 10px and dialogs 14px. The only full circle is the small "?" help trigger. Borders are 1px throughout. Field Outline borders controls, and Rule Line borders containers. A selected tile switches its border to Clinic Teal.
 
 Icons are inline SVG line drawings: 18px in the toolbar and 14px for the plus on add actions. They use a 1.7–1.8 stroke with square caps and mitred joins, so their straight terminals match the ruled lines. Metro's icon font is embedded for library components.
 
@@ -328,11 +326,11 @@ Icons are inline SVG line drawings: 18px in the toolbar and 14px for the plus on
 Plain and dependable: standard shapes, generous targets, and one obvious action per area.
 
 - **Shape:** gently rounded (6px), at least 44px tall, padded 2px 10px, 600-weight control text.
-- **Primary:** solid Clinic Teal with On Teal text. Used once per area: New record, Done, Add assessment, the toolbar Save while editing, and the compact workflow bar's Save at 860px and below.
+- **Primary:** solid Clinic Teal with On Teal text. Used once per area: New record, Done, Add assessment and the toolbar Save while editing.
 - **Default:** Form White with a resting 1px Field Outline border, so it reads as a button and not as bold text. On hover the border turns Clinic Teal and the fill becomes Well Grey.
 - **Danger:** the default outline with Alert Red text, and a red border on hover. Used for actions that remove data, such as Clear results. The solid red variant is used only to confirm destructive steps.
-- **Disabled:** Label Slate text on Well Grey with a Rule Line border, at full opacity, with a not-allowed cursor. When the reason is not obvious, the control says why in its description, as Return to previous entry does.
-- **Borderless kinds:** links, close buttons, toolbar buttons, menu items, tabs and workflow steps carry no resting outline. The small help trigger keeps its own 1px Field Outline circle.
+- **Disabled:** Label Slate text on Well Grey with a Rule Line border, at full opacity, with a not-allowed cursor. When the reason is not obvious, the control says why in its description.
+- **Borderless kinds:** links, close buttons, toolbar buttons, menu items, and tabs carry no resting outline. The small help trigger keeps its own 1px Field Outline circle.
 - **Link:** borderless Clinic Teal text for inline actions.
 - **Toolbar buttons:** icon plus label. On hover they take Teal Wash with teal text. Disabled toolbar and menu items keep Label Slate text, with no opacity fade. Editing tools (Save, Copy note, Cancel editing) each carry an 18px line icon.
 - **Focus:** a 2px solid Clinic Teal outline with a 2px offset, on every control.
@@ -367,7 +365,6 @@ Checkbox tiles used to select assessments, rehabilitation items and strategies.
 
 - **Menubar:** text-only menu triggers (File, Client, Settings, Help) at control size. Hover and open states take Teal Wash and teal text. Menus are 280px floating panels with 44px rows, group labels, separators and shortcut keys shown as small outlined keycaps.
 - **Tabs:** Label Slate 600-weight text with a 2px transparent underline. The selected tab turns Clinic Teal with a teal underline. Arrow keys move between tabs.
-- **Workflow steps:** a wrapping strip of quiet, borderless steps styled like tabs. The current step takes Teal Wash, Clinic Teal text, a 3px teal bottom border and 700 weight. In the compact bar the strip folds behind the Sections toggle and opens again when keyboard focus enters it.
 
 ### Trend Charts
 

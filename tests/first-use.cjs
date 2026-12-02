@@ -35,7 +35,7 @@ const { appPath } = require('./lib/app.cjs');
       assert.equal(await action('use-default').innerText(), en ? 'First time: help me set up' : '第一次使用，幫我建立');
       assert.equal(await page.locator('.connect-advanced').evaluate(node => node.open), false);
       assert.equal(await page.locator('.storage-preview').isVisible(), false);
-      assert.doesNotMatch(await page.locator('.connect-intro, .connect-options, .connect-notes').allInnerTexts().then(parts => parts.join(' ')), /clients\.csv|EzEMR\.html|\bData\b|\bJSON\b|\bPDF\b|\bTXT\b/);
+      assert.doesNotMatch(await page.locator('.connect-intro, .connect-options, .connect-notes').allInnerTexts().then(parts => parts.join(' ')), /clients\.csv|EzEMR\.html|\bData\b|\bJSON\b|\bTXT\b/);
       assert.match(await page.locator('.connect-notes').innerText(), en ? /each time.*back up all data/is : /每次開啟.*備份全部資料/s);
       for (const theme of ['light', 'dark']) for (const width of [320, 768, 1280]) {
         await page.setViewportSize({ width, height: 900 });
@@ -105,7 +105,7 @@ const { appPath } = require('./lib/app.cjs');
       const unsupported = await fallback.newPage(); unsupported.on('pageerror', error => errors.push(error.message));
       await unsupported.goto(pathToFileURL(appPath).href); await unsupported.waitForSelector('.welcome');
       await unsupported.locator('#languageSelect').selectOption(locale);
-      assert.match(await unsupported.locator('.browser-save-guidance').innerText(), en ? /cannot save straight to a folder.*each save downloads.*Chrome or Edge/ : /無法直接存入資料夾.*每次儲存會下載.*Chrome 或 Edge/);
+      assert.match(await unsupported.locator('.browser-save-guidance').innerText(), en ? /saving downloads a ZIP.*Chrome or Edge/ : /儲存後會下載 ZIP.*Chrome／Edge/);
       assert.equal(await unsupported.evaluate(() => clients.length), 0, 'The explanation is visible on the first browser-mode visit');
       for (const theme of ['light', 'dark']) for (const width of [320, 1280]) {
         await unsupported.setViewportSize({ width, height: 900 });

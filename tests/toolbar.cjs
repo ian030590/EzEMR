@@ -72,7 +72,7 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
     assert.equal(await page.locator('#cf-name').inputValue(), '工具列測試個案'); await page.keyboard.press('Escape');
     await action('new-session').click();
     assert.equal(await page.locator('#toolbarSave').isEnabled(), true);
-    assert.equal(await page.locator('.editor-head button').count(), 0);
+    assert.equal(await page.locator('.editor-head').count(), 0);
     await page.locator('#toolbarSave').focus(); await page.keyboard.press('ArrowRight');
     assert.equal(await action('import-records').evaluate(b => b === document.activeElement), true);
     await page.keyboard.press('End');
@@ -178,7 +178,7 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
         }
       }
     }
-    await page.setViewportSize({ width: 1280, height: 800 }); await action('new-session').click();
+    await page.setViewportSize({ width: 1280, height: 500 }); await action('new-session').click();
     await page.locator('#s-subj').scrollIntoViewIfNeeded();
     assert.ok((await page.locator('#toolbarSave').boundingBox()).y >= 0);
     assert.ok((await page.locator('#clientSearch').boundingBox()).y >= 0, 'Patient search remains available in the sticky header');
@@ -187,7 +187,9 @@ const check = name => { evidence.push(name); console.log('PASS: ' + name); };
     assert.equal(await menu('export').getAttribute('aria-expanded'), 'true');
     await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
     assert.equal(await menu('export').getAttribute('aria-expanded'), 'true', 'A delayed event at the opening position must not close the menu');
-    await page.evaluate(() => scrollTo(0, scrollY + 100));
+    const beforeScroll = await page.evaluate(() => scrollY);
+    await page.evaluate(() => scrollBy(0, scrollY >= 100 ? -100 : 100));
+    assert.notEqual(await page.evaluate(() => scrollY), beforeScroll);
     await page.waitForFunction(() => document.querySelector('#exportMenu').hidden);
     check('A sticky menu stays open after focus-related scroll events and closes when the page actually scrolls');
     assert.deepEqual(errors, []);

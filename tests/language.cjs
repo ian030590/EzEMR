@@ -62,6 +62,9 @@ const withoutHelp = node => { const label = node.cloneNode(true); label.querySel
     for (const locale of ['zh-TW', 'en']) {
       await choose(locale);
       const en = locale === 'en';
+      const warning = page.locator('.storage-connect .browser-save-guidance');
+      assert.ok(await warning.isVisible());
+      assert.match(await warning.innerText(), en ? /Browser mode: saving downloads a ZIP.*CSV and PDF.*Chrome or Edge/ : /瀏覽器模式：儲存後會下載 ZIP.*CSV、PDF.*Chrome／Edge/);
       assert.equal(await page.locator('.connect-intro h2').innerText(), en ? 'Start keeping records' : '開始記錄病歷');
       assert.equal(await action('pick-folder').innerText(), en ? 'I already have a record folder' : '我已經有病歷資料夾');
       assert.equal(await action('use-default').innerText(), en ? 'First time: help me set up' : '第一次使用，幫我建立');
@@ -232,7 +235,6 @@ const withoutHelp = node => { const label = node.cloneNode(true); label.querySel
         await page.locator('#ac-' + id).uncheck();
       }
       if (locale === 'en') await checkEnglish('#assessList');
-      if (locale === 'en') await checkEnglish('.workflow-controls');
     }
     console.log('PASS: Separate short/long groups, all 14 short-term templates, five measurement stages and accessible field labels support both languages without in-record guidance');
     // Clinical flow: mode-specific lists, the legacy empty choice, PEO labels and both themes.
@@ -659,7 +661,7 @@ const withoutHelp = node => { const label = node.cloneNode(true); label.querySel
       assert.equal(await page.locator('.modal h3').innerText(), locale === 'en' ? 'Found an unsaved record from last time' : '找到上次沒有儲存的紀錄');
       if (locale === 'en') { await checkEnglish('.modal h3'); await checkEnglish('.modal .note'); await checkEnglish('.modal .row'); }
       await page.locator('#draftResume').click();
-      assert.match(await page.locator('#workflowDirty').innerText(), locale === 'en' ? /Unsaved changes.*Safety copy kept/ : /未儲存變更.*已自動暫存/);
+      assert.ok(await page.evaluate(() => dirty && readDraftCopies().length));
       assert.equal(await page.locator('#s-subj').inputValue(), 'Synthetic language recovery');
       await page.evaluate(() => showFailure(new DOMException('Synthetic internal support message', 'NotAllowedError'), ui('病歷儲存失敗'), { recordSave: true }));
       const alert = page.locator('.failure-message');

@@ -20,7 +20,6 @@ const UI_EN = {
   "每次開啟都要先連接病歷資料夾，才能讀取和儲存病歷。": "Connect your record folder each time you open the app to read and save records.",
   "換電腦時，先備份全部資料，將備份與程式複製到另一台電腦，再匯入還原。": "To move to another computer, back up all data, copy the backup and the app to that computer, then import the backup to restore it.",
   "檔案存在哪裡（進階）": "Where files are kept (advanced)",
-  "這個瀏覽器無法直接存入資料夾，每次儲存會下載一份檔案，請自行保存；建議在桌上型或筆記型電腦使用 Chrome 或 Edge。": "This browser cannot save straight to a folder, so each save downloads a file for you to keep; we recommend Chrome or Edge on a desktop or laptop computer.",
   "將這筆紀錄與可列印的副本儲存至個案資料夾（CSV、PDF、TXT）。": "Save this record and a printable copy in the client's folder (CSV, PDF, TXT).",
   "將這筆紀錄留在此瀏覽器，並下載一份含可列印副本的檔案，請自行保存（ZIP，內含 CSV、PDF）。": "Keep this record in this browser and download a file with a printable copy for you to keep (ZIP containing CSV and PDF).",
   "快速鍵：Ctrl+S／⌘S": "Shortcut: Ctrl+S / Cmd+S",
@@ -80,7 +79,6 @@ const UI_EN = {
   "自動暫存時間：{0}": "Safety copy kept: {0}",
   "這份暫存只在此裝置的瀏覽器中，尚未儲存為病歷。": "This safety copy is only in this browser on this device. It has not been saved as a record.",
   "原本的病歷後來有更新。繼續填寫會開啟這份暫存，請先核對內容，再決定是否儲存。": "The saved record has changed since this copy was started. Continue writing opens the safety copy. Check its contents before saving.",
-  "已自動暫存 {0}": "Safety copy kept at {0}",
   "無法自動暫存，請定期儲存。": "Automatic safekeeping is unavailable. Please save regularly.",
   "最近開啟": "Recently opened",
   "操作未完成": "The action did not finish",
@@ -117,18 +115,6 @@ const UI_EN = {
   "請核對標示的欄位後再完成填寫。": "Check the indicated fields before completing the assessment.",
   "結果尚未更新：{0}": "Results have not been updated: {0}",
   "此指標將在完成填寫後加入本次紀錄及此個案的後續模板，既有病歷不變。": "After you complete this assessment, this measure will be added to this record and the client's template for future visits. Existing records are kept.",
-  "病歷填寫導覽": "Record navigation",
-  "訪談與目標": "Interview and goals",
-  "施測前": "Before testing",
-  "相關活動": "Related activities",
-  "施測後": "After testing",
-  "反應與恢復": "Response and recovery",
-  "判斷與計畫": "Reasoning and plan",
-  "本次已選項目": "Selected assessments",
-  "選擇定位項目": "Choose an assessment to navigate",
-  "回到剛才填寫處": "Return to previous entry",
-  "尚未修改": "No changes",
-  "未儲存變更": "Unsaved changes",
   "收合欄位": "Collapse fields",
   "展開欄位": "Expand fields",
   "清除結果": "Clear results",
@@ -147,8 +133,6 @@ const UI_EN = {
   "clients.csv 個案總表；每位個案的復健紀錄以 CSV、PDF 與 TXT 儲存。": "clients.csv client roster; each client's rehabilitation records are saved as CSV, PDF and TXT.",
   "儲存 CSV、PDF 與 TXT（Ctrl+S／⌘S）": "Save CSV, PDF and TXT (Ctrl+S / Cmd+S)",
   "沿用主訴建立問題": "Create a problem from the subjective note",
-  "跳到其他區段後，可用這個按鈕回到原本填寫的位置。": "After you jump to another section, use this to return to where you were.",
-  "區段": "Sections",
   "改為自行填寫問題": "Enter the problem manually",
   "先填寫主觀描述，再建立問題連結。": "Enter the subjective note before creating a problem link.",
   "問題由主觀描述建立；後續推理與處置在此填寫，不需另抄到整體補充。": "Problem created from the subjective note. Record its reasoning and intervention here; general notes do not need a duplicate.",
@@ -449,7 +433,6 @@ const UI_EN = {
   "每次開啟 EzEMR 都要先連接病歷資料夾。連接後，按「儲存」就會直接寫入該個案的資料夾，不會下載檔案。": "Each time you open EzEMR, connect your record folder first. After that, Save writes straight into the client's folder; nothing is downloaded.",
   "這些個案不在此資料夾，紀錄未存入（已保留在瀏覽器備份）：": "These clients are not in this folder, so their records were not saved (kept in a browser backup):",
   "紀錄已存入：": "Record saved to: ",
-  "。本次紀錄使用同名的 CSV、PDF 與 TXT。": ". This record uses matching CSV, PDF and TXT filenames.",
   "病歷號（新個案的資料夾名稱）": "Medical record number (folder name for a new client)",
   "觀察與客觀描述": "Observations and objective findings",
   "病歷工作區": "Clinical workspace",
@@ -481,7 +464,6 @@ const UI_EN = {
   ".csv 與 .pdf": ".csv and .pdf",
   ".xlsx 至": ".xlsx to",
   "。本次紀錄使用同名的 CSV 與 PDF。": ". This record uses matching CSV and PDF filenames.",
-  "。原有 JSON 病歷仍可讀取。": ". Legacy JSON records can still be read.",
   "。從既有模板開始，或建立空白項目。停用項目仍保留歷史結果；新增個案時可複用這份設定。": ". Start with an existing template or create a blank item. Disabled items retain their historical results. New clients can reuse these settings.",
   "。編輯、重新命名及刪除也會套用至副本。": ". Edits, renames, and deletions also apply to the copy.",
   "· 缺席": "- Absent",
@@ -615,7 +597,6 @@ const UI_EN = {
   "次數": "Count",
   "次數：": "Session number: ",
   "此病歷號已被使用，請輸入不同的病歷號。": "This medical record number is already in use. Enter a different number.",
-  "此瀏覽器無法使用資料夾功能時，可": "If folder access is unavailable in this browser, you can",
   "此瀏覽器無法直接建立資料夾，請使用 Chrome 或 Edge。": "This browser cannot create folders directly. Use Chrome or Edge.",
   "此瀏覽器無法直接選擇資料夾，請使用 Chrome 或 Edge。": "This browser cannot select folders directly. Use Chrome or Edge.",
   "自訂結果欄位格式錯誤": "Invalid custom result field format",
@@ -1021,7 +1002,6 @@ const UI_EN = {
   "編輯": "Edit",
   "編輯目前個案": "Edit current client",
   "編輯個案": "Edit client",
-  "編輯復健紀錄": "Edit rehabilitation record",
   "複用": "Reuse",
   "複製": "Duplicate",
   "複製病歷": "Copy note",
@@ -1068,7 +1048,6 @@ const UI_EN = {
   "儲存在": "Saved in",
   "儲存位置": "Storage location",
   "儲存位置…": "Storage location...",
-  "儲存到：": "Save to: ",
   "儲存病歷需要資料夾編輯權限。": "Saving records requires permission to edit the folder.",
   "儲存項目": "Save item",
   "應用程式選單": "Application menu",
@@ -2704,6 +2683,7 @@ async function recordFolder(h) {
   for await (const [, child] of h.entries()) if (child.kind === 'directory' && await hasRoster(child)) found.push(child);
   return found.length === 1 ? found[0] : h;
 }
+const browserSaveGuidance = () => `<p class="browser-save-guidance" id="browserSaveHint">${ui('瀏覽器模式：儲存後會下載 ZIP，內含個案資料夾與本次 CSV、PDF。若要直接寫入固定資料夾，請使用支援資料夾存取的 Chrome／Edge。')}</p>`;
 function renderConnect() {
   renderCommands();
   const st = $('#storeStatus'); st.textContent = ui('尚未設定儲存位置'); st.className = 'status local';
@@ -2726,6 +2706,8 @@ function renderConnect() {
       </div>
     </div>
     <div class="connect-notes">
+      <button class="btn link" data-action="use-browser" aria-describedby="browserSaveHint">暫用瀏覽器與 ZIP 下載</button>
+      ${browserSaveGuidance()}
       <p>每次開啟都要先連接病歷資料夾，才能讀取和儲存病歷。</p>
       <p class="note">換電腦時，先備份全部資料，將備份與程式複製到另一台電腦，再匯入還原。</p>
     </div>
@@ -2744,7 +2726,6 @@ function renderConnect() {
       <p class="note">資料夾中的檔案可直接開啟、複製與備份。</p>
       </aside>
       <p class="note">瀏覽器需要你選擇一次資料夾並允許編輯。需要換電腦時，先匯出完整 JSON 備份，再將備份與 HTML 複製到另一台電腦還原。</p>
-      ${window.showDirectoryPicker ? '' : ui`<p class="note">此瀏覽器無法使用資料夾功能時，可<button class="btn link" data-action="use-browser">暫用瀏覽器與 ZIP 下載</button>。原有 JSON 病歷仍可讀取。</p>`}
     </details></section>`;
 }
 function defaultFolderStore() {
@@ -2826,7 +2807,7 @@ async function connectFolder(h, preserveEditor = false) {
   await idbSet('root', h); pendingHandle = null;
   closeModal(); store = folderStore(h); await finishBoot({ offerRecovery: !draft });
   if (draft && sameDeviceStorage(draft.storage, deviceStorage()) && clients.some(client => client.id === draft.clientId)) {
-    curId = draft.clientId; await loadSessions(); editing = draft.session; dirty = draft.dirty; view = 'edit'; editorWorkflow = null;
+    curId = draft.clientId; await loadSessions(); editing = draft.session; dirty = draft.dirty; view = 'edit'; editorRecordKey = null;
     renderClients(); renderMain();
   }
 }
@@ -2851,19 +2832,12 @@ const DRAFT_KEY = 'ezrehab-draft-v1', RECENT_CLIENTS_KEY = 'ezrehab-recent-clien
 const deviceStorage = () => store?.kind === 'local' ? { kind: 'local' } : store?.kind === 'folder' && !store.root.deferred ? { kind: 'folder', name: store.root.name } : null;
 const sameDeviceStorage = (a, b) => !!a && !!b && a.kind === b.kind && a.name === b.name;
 const deviceStorageKey = (storage = deviceStorage()) => JSON.stringify(storage);
-let draftTimer = 0, draftBaseUpdated = null, draftRecordId = null, draftKeptAt = null, draftUnavailable = false, draftWarned = false, draftLastJSON = null;
+let draftTimer = 0, draftBaseUpdated = null, draftRecordId = null, draftWarned = false, draftLastJSON = null;
 function beginDraftSession(record, copy = null) {
   clearTimeout(draftTimer);
   draftBaseUpdated = copy ? copy.baseUpdated : record?.updated || null;
   draftRecordId = copy ? copy.recordId : record?.id || null;
-  draftKeptAt = copy?.copiedAt || null; draftUnavailable = false; draftWarned = false; draftLastJSON = null;
-}
-function draftStatus() {
-  return [dirty ? ui('未儲存變更') : ui('尚未修改'), dirty && draftKeptAt ? ui('已自動暫存 {0}', new Date(draftKeptAt).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit', hour12: false })) : '', draftUnavailable ? ui('無法自動暫存，請定期儲存。') : ''].filter(Boolean).join(' · ');
-}
-function refreshDraftStatus() {
-  const node = $('#workflowDirty'), text = draftStatus();
-  if (node && node.textContent !== text) node.textContent = text;
+  draftWarned = false; draftLastJSON = null;
 }
 function validDraftCopy(copy) {
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -2920,21 +2894,19 @@ function keepDraftNow() {
     const copy = { storage, clientId: curId, recordId: draftRecordId, date: session.date, visit: session.visit, copiedAt, baseUpdated: draftBaseUpdated, session };
     const copies = readDraftCopies().filter(entry => !sameDeviceStorage(entry.storage, storage) || entry.clientId !== curId || entry.recordId !== draftRecordId);
     writeDraftCopies([...copies, copy]);
-    draftLastJSON = json; draftKeptAt = copiedAt; draftUnavailable = false; refreshDraftStatus();
+    draftLastJSON = json;
   } catch (_) {
-    draftUnavailable = true; refreshDraftStatus();
     if (!draftWarned) { draftWarned = true; toast(ui('無法自動暫存，請定期儲存。')); }
   }
 }
 function queueDraftCopy() {
   clearTimeout(draftTimer);
-  refreshDraftStatus();
   if (dirty && view === 'edit' && editing) draftTimer = setTimeout(keepDraftNow, 1500);
 }
 function removeCurrentDraft() {
   clearTimeout(draftTimer);
   try { writeDraftCopies(readDraftCopies().filter(copy => !sameDeviceStorage(copy.storage, deviceStorage()) || copy.clientId !== curId || copy.recordId !== draftRecordId)); } catch (_) {}
-  draftKeptAt = null; draftLastJSON = null;
+  draftLastJSON = null;
 }
 async function offerDraftRecovery() {
   let copy;
@@ -2957,7 +2929,7 @@ async function offerDraftRecovery() {
   };
   m.querySelector('#draftResume').onclick = () => {
     closeModal(); curId = copy.clientId; sessions = records; patientReady = true;
-    editing = clone(copy.session); beginDraftSession(editing, copy); dirty = true; view = 'edit'; editorWorkflow = null;
+    editing = clone(copy.session); beginDraftSession(editing, copy); dirty = true; view = 'edit'; editorRecordKey = null;
     rememberClient(curId); renderClients(); renderMain(); window.scrollTo(0, 0);
   };
 }
@@ -3136,7 +3108,6 @@ function renderCommands() {
   renderBackupStatus();
   if (!savingSession) {
     $('#toolbarSave [data-label]').textContent = ui('儲存');
-    if ($('#workflowSave [data-label]')) $('#workflowSave [data-label]').textContent = ui('儲存');
     $('#fileMenu [data-action="save-session"] [data-label]').textContent = ui('儲存紀錄');
   }
   const c = cur(), draft = !!c && view === 'edit' && !!editing;
@@ -3311,7 +3282,7 @@ function assessmentEditorGroups(c, s) {
     groups.get(key).push(item);
   }
   return [...groups].map(([key, items]) => {
-    const preferred = editorWorkflow?.key === workflowKey() ? editorWorkflow.assessmentPrimaries?.get(key) : null;
+    const preferred = editorRecordKey === recordKey() ? assessmentPrimaries.get(key) : null;
     const selected = items.find(item => s.assess?.[item.id]?.done);
     const primary = items.find(item => item.id === preferred && (!selected || s.assess?.[item.id]?.done)) || selected || items.find(item => hasAssessmentData(s.assess?.[item.id])) || items[0];
     return { key, primary, members: items.filter(item => item === primary || hasAssessmentData(s.assess?.[item.id])), planned: items.some(item => isPlanned(item, s.visit)) };
@@ -3555,7 +3526,7 @@ function setupMeasurementReferences(form = $('#soapForm'), read = collectSession
     form.addEventListener('click', event => {
       const button = event.target.closest('[data-open-result-run]'); if (!button) return;
       const run = form.querySelector(`[data-run="${button.dataset.openResultRun}"]`);
-      if (run) navigateEditor(run);
+      if (run) focusEditorTarget(run);
     });
   }
   refresh();
@@ -3738,7 +3709,7 @@ function blockLinkedUntick(id, source, training = false) {
   if (!rows.length) return false;
   source.checked = true;
   const m = modal(`${patientStripHTML(cur())}<h3>${ui('前往相關問題')}</h3><p>${training ? ui('此復健項目已連結下列問題，請在問題內解除連結。') : ui('此策略已連結下列問題，請在問題內解除連結。')}</p><div class="linked-problems">${rows.map(row => `<button type="button" class="btn" data-linked-problem="${esc(row.querySelector('[data-clinical="symptom"]').id)}">${esc(row.querySelector('[data-clinical="symptom"]').value || row.querySelector('legend').textContent)}</button>`).join('')}</div>`);
-  m.querySelectorAll('[data-linked-problem]').forEach(button => button.onclick = () => { const target = button.dataset.linkedProblem; closeModal(); navigateEditor(document.getElementById(target)); });
+  m.querySelectorAll('[data-linked-problem]').forEach(button => button.onclick = () => { const target = button.dataset.linkedProblem; closeModal(); focusEditorTarget(document.getElementById(target)); });
   return true;
 }
 function updateClinicalEvidence() {
@@ -3863,7 +3834,7 @@ function renderMain() {
     main.innerHTML = ui`<section class="panel welcome">
       <h2>從這裡開始記錄復健歷程。</h2>
       <p>新增個案後，即可填寫 SOAP 病歷、記錄症狀評分、評估與訓練結果，並追蹤每次復健的變化。</p>
-      ${store?.kind === 'local' ? ui`<p class="browser-save-guidance">這個瀏覽器無法直接存入資料夾，每次儲存會下載一份檔案，請自行保存；建議在桌上型或筆記型電腦使用 Chrome 或 Edge。</p>` : ''}
+      ${store?.kind === 'local' ? browserSaveGuidance() : ''}
       <div class="row">
         <button class="btn app-primary" data-action="new-client">${ADD_ICON}新增個案</button>
         <button class="btn" data-action="example">載入範例個案（示範資料）</button>
@@ -4461,279 +4432,22 @@ function carryContextForm() {
     dirty = true; closeModal(); renderEditor();
   };
 }
-let editorWorkflow = null, workflowEvents = null, workflowResize = null;
-const workflowKey = () => curId + '/' + (editing?.id || 'new');
-function workflowSummaryHTML(c, visit) {
-  return `<strong translate="no">${esc(clientLabel(c))}</strong> · <span translate="no">${esc(c.ref || c.id)}</span> · ${esc(visit)}`;
-}
-function editorWorkflowHTML(c, s) {
-  const visit = [fmtDate(s.date), visitLabel(s.visit)].join(' · ');
-  const identity = [clientLabel(c), c.ref || c.id, visit].join(' · ');
-  return ui`<nav class="workflow-bar" id="editorWorkflow" aria-label="病歷填寫導覽">
-    <div class="workflow-identity" title="${esc(identity)}"><span class="workflow-full-identity"><strong translate="no">${esc(clientLabel(c))}</strong><span translate="no">${esc(c.ref || c.id)}</span><span id="workflowVisit">${esc(s.date)} · ${visitLabel(s.visit)}</span></span><span class="workflow-summary" id="workflowSummary">${workflowSummaryHTML(c, visit)}</span></div>
-    <span id="workflowDirty" role="status">${esc(draftStatus())}</span>
-    <div class="workflow-controls" ${s.visit === 'absent' ? 'hidden' : ''}>
-    <button type="button" class="btn small workflow-sections-toggle" id="workflowSections" aria-expanded="false" aria-controls="workflowSteps">區段</button>
-    <div class="workflow-steps" id="workflowSteps">
-      <button type="button" class="btn small" data-workflow-go="interview">訪談與目標</button>
-      ${COPM_VISITS.includes(s.visit) ? '<button type="button" class="btn small" data-workflow-go="copm">COPM</button>' : ''}
-      <button type="button" class="btn small" data-workflow-go="pre">施測前</button>
-      <button type="button" class="btn small" data-workflow-go="activity">相關活動</button>
-      <button type="button" class="btn small" data-workflow-go="post">施測後</button>
-      <button type="button" class="btn small" data-workflow-go="response">反應與恢復</button>
-      <button type="button" class="btn small" data-workflow-go="reasoning">判斷與計畫</button>
-      <button type="button" class="btn small" data-workflow-go="plan">後續計畫</button>
-    </div><label class="workflow-picker" for="workflowAssessment"><span>本次已選項目</span><select id="workflowAssessment"><option value="">選擇定位項目</option></select></label>
-    <button type="button" class="btn small" id="workflowBack" aria-describedby="workflowBackHint" title="${ui('跳到其他區段後，可用這個按鈕回到原本填寫的位置。')}" disabled>回到剛才填寫處</button></div>
-    <span class="sr-only" id="workflowBackHint">跳到其他區段後，可用這個按鈕回到原本填寫的位置。</span>
-    <p id="workflowPath" class="workflow-path" aria-live="polite"></p><p id="workflowNotice" class="note" role="status" hidden></p>
-    <button type="button" class="btn app-primary workflow-save" id="workflowSave" data-action="save-session" data-needs="draft" aria-describedby="workflowDirty" title="${esc(saveRecordHint())}" ${savingSession || savingItems || !patientReady ? 'disabled' : ''}>${SAVE_ICON}<span data-label>儲存</span></button>
-  </nav>`;
-}
-function refreshWorkflowGeometry() {
-  const bar = $('#editorWorkflow');
-  if (!bar) return;
-  const height = bar.getBoundingClientRect().height;
-  document.documentElement.style.setProperty('--workflow-height', height + 'px');
-}
-function setWorkflowSections(open) {
-  const bar = $('#editorWorkflow'); if (!bar) return;
-  bar.classList.toggle('sections-open', open); $('#workflowSections').setAttribute('aria-expanded', String(open));
-  refreshWorkflowGeometry();
-}
-function setWorkflowCompact(compact) {
-  const bar = $('#editorWorkflow'); if (!bar) return;
-  const wasCompact = bar.classList.contains('is-compact');
-  bar.classList.toggle('is-compact', compact);
-  if (!compact) setWorkflowSections(false);
-  else if (!wasCompact && $('#workflowSteps').contains(document.activeElement)) setWorkflowSections(true);
-  refreshWorkflowGeometry();
-}
-function refreshWorkflowBack() {
-  const button = $('#workflowBack'), disabled = !editorWorkflow.back;
-  button.disabled = disabled; $('#workflowBackHint').hidden = !disabled;
-  if (disabled) { button.setAttribute('aria-describedby', 'workflowBackHint'); button.title = ui('跳到其他區段後，可用這個按鈕回到原本填寫的位置。'); }
-  else { button.removeAttribute('aria-describedby'); button.removeAttribute('title'); }
-}
-function captureEditorPosition() {
-  if (trainingDialog && document.activeElement?.closest('#trainingResultForm')) return { id: document.activeElement.id, training: trainingDialog.item.k };
-  const element = document.activeElement?.closest('#soapForm [id]');
-  if (element?.closest('.tx') && editorWorkflow?.trainingPosition?.training === element.closest('.tx').dataset.id) return editorWorkflow.trainingPosition;
-  return element ? { id: element.id, offset: element.getBoundingClientRect().top, scroll: scrollY } : editorWorkflow?.position || null;
-}
+let editorRecordKey;
+const assessmentPrimaries = new Map();
+const recordKey = () => curId + '/' + (editing?.id || 'new');
 function revealEditorTarget(element) {
   if (!element) return;
   for (let parent = element; parent && parent.id !== 'soapForm'; parent = parent.parentElement) {
     if (parent.tagName === 'DETAILS') parent.open = true;
   }
 }
-function workflowTop() {
-  const bar = $('#editorWorkflow');
-  return (bar ? parseFloat(getComputedStyle(bar).top) || 0 : 0) + (bar?.getBoundingClientRect().height || 0) + 12;
-}
-function updateWorkflowPath(element) {
-  if (!$('#workflowPath') || !element) return;
-  const section = element.closest('.soap-sec'), item = element.closest('.as, .tx'), stage = element.closest('.short-stage');
-  const heading = section?.querySelector('.sec-title h3');
-  const parts = [section ? section.querySelector('.letter').textContent + ' ' + (heading.getAttribute('aria-label') || heading.textContent) : trainingDialog && element.closest('#trainingResultForm') ? 'P ' + ui('介入與計畫') : ui('基本資料')];
-  if (item) parts.push(item.querySelector('.as-head b, .tx-head')?.textContent || '');
-  if (stage) parts.push(stage.querySelector('legend, summary')?.textContent || '');
-  if (element.closest('#visualSymptoms')) parts.push(ui('症狀自評（0 至 10）'));
-  const run = element.closest('.run'), link = element.closest('.clinical-link');
-  if (run) parts.push(run.querySelector('.run-head h5')?.textContent || '');
-  if (link) parts.push(link.querySelector('legend')?.textContent || '');
-  $('#workflowPath').textContent = parts.filter(Boolean).join(' › ');
-  $('#workflowPath').title = $('#workflowPath').textContent;
-  document.querySelectorAll('#soapForm .workflow-active').forEach(node => node.classList.remove('workflow-active'));
-  (item || section)?.classList.add('workflow-active');
-  if (item?.classList.contains('as') && $('#workflowAssessment option[value="' + item.dataset.id + '"]')) {
-    editorWorkflow.assessment = item.dataset.id; $('#workflowAssessment').value = item.dataset.id;
-  }
-  if (item?.classList.contains('tx')) editorWorkflow.activity = 'tx-summary-' + (item.dataset.id || trainingDialog?.item.k);
-  const letter = section?.querySelector('.letter').textContent || (trainingDialog && element.closest('#trainingResultForm') ? 'P' : '');
-  const currentStep = letter === 'S' ? 'interview' : letter === 'A' ? 'reasoning' : letter === 'P' ? item ? 'activity' : 'plan'
-    : element.closest('#as-copm') ? 'copm' : element.closest('#sessionResponse, #visualSymptoms') ? 'response' : stage ? stage.querySelector('legend, summary')?.textContent === phaseLabel('pre') || stage.querySelector('legend, summary')?.textContent === phaseLabel('pre2') ? 'pre' : 'post' : '';
-  document.querySelectorAll('[data-workflow-go]').forEach(button => {
-    const active = button.dataset.workflowGo === currentStep;
-    if (active) button.setAttribute('aria-current', 'location'); else button.removeAttribute('aria-current');
-  });
-}
-function navigateEditor(element, remember = true) {
+function focusEditorTarget(element) {
   if (!element) return;
-  if (remember) { editorWorkflow.back = captureEditorPosition() || { scroll: scrollY }; refreshWorkflowBack(); }
-  if (element.matches('.tx') && !trainingDialog) { trainingResultForm(element.dataset.id); return; }
-  if (element.closest('#trainingResultForm')) {
-    revealEditorTarget(element); element.scrollIntoView({ block: 'center' });
-    const focus = element.matches('input, select, textarea, button') ? element : element.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)');
-    focus?.focus({ preventScroll: true }); updateWorkflowPath(focus || element); return;
-  }
   revealEditorTarget(element);
-  setWorkflowCompact(true); setWorkflowSections(false);
-  const anchor = element.matches('input, select, textarea') ? element.closest('label') || element : element;
-  window.scrollTo({ top: Math.max(0, scrollY + anchor.getBoundingClientRect().top - workflowTop()), behavior: 'instant' });
-  const focus = element.matches('input, select, textarea, button') ? element : element.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)') || element;
-  if (focus === element && !focus.matches('input, select, textarea, button') && !focus.hasAttribute('tabindex')) focus.tabIndex = -1;
-  focus.focus({ preventScroll: true }); updateWorkflowPath(focus);
-}
-function updateWorkflowItems() {
-  const select = $('#workflowAssessment'); if (!select || !cur() || !editing) return;
-  const picked = assessmentItems(cur(), editing).filter(item => $('#ac-' + item.id)?.checked);
-  select.innerHTML = `<option value="">${ui('選擇定位項目')}</option>` + picked.map(item => `<option value="${esc(item.id)}">${esc(assessmentTemplateLabel(item))}</option>`).join('');
-  const chosen = picked.some(item => item.id === editorWorkflow.assessment) ? editorWorkflow.assessment : picked.find(item => assessmentPeriod(item) === 'short')?.id || picked[0]?.id || '';
-  select.value = chosen; editorWorkflow.assessment = chosen;
-}
-function setupEditorWorkflow(position) {
-  workflowEvents?.abort(); workflowResize?.disconnect();
-  const key = workflowKey();
-  if (editorWorkflow?.key !== key) editorWorkflow = { key, assessment: '', activity: '', position: null, back: null };
-  editorWorkflow.assessmentPrimaries ||= new Map();
-  for (const group of assessmentEditorGroups(cur(), editing)) editorWorkflow.assessmentPrimaries.set(group.key, group.primary.id);
-  const events = workflowEvents = new AbortController(), form = $('#soapForm'), bar = $('#editorWorkflow');
-  const options = { signal: events.signal };
-  let measuredWidth = 0;
-  const measureExpanded = () => {
-    if (!bar.isConnected) return;
-    measuredWidth = bar.getBoundingClientRect().width;
-    const measure = bar.cloneNode(true);
-    measure.classList.remove('is-compact', 'sections-open');
-    measure.setAttribute('inert', ''); measure.setAttribute('aria-hidden', 'true');
-    measure.style.cssText = `position:absolute;top:0;visibility:hidden;pointer-events:none;width:${measuredWidth}px;height:auto`;
-    bar.parentElement.append(measure); bar.style.setProperty('--workflow-expanded-height', measure.getBoundingClientRect().height + 'px'); measure.remove();
-  };
-  const syncCompact = () => {
-    if (!bar.isConnected) return;
-    let previous = bar.previousElementSibling;
-    while (previous && !previous.getClientRects().length) previous = previous.previousElementSibling;
-    const origin = previous ? previous.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(bar.parentElement).rowGap) : bar.offsetTop;
-    const threshold = origin - (parseFloat(getComputedStyle(bar).top) || 0);
-    if (scrollY > threshold + 8) setWorkflowCompact(true);
-    else if (scrollY < threshold - 16) setWorkflowCompact(false);
-    refreshWorkflowGeometry();
-  };
-  $('#workflowSections').addEventListener('click', () => setWorkflowSections(!bar.classList.contains('sections-open')), options);
-  $('#workflowSteps').addEventListener('focusin', () => { if (bar.classList.contains('is-compact')) setWorkflowSections(true); }, options);
-  window.addEventListener('resize', () => { measureExpanded(); syncCompact(); }, { ...options, passive: true });
-  let pointerFocus = false;
-  form.addEventListener('pointerdown', () => { pointerFocus = true; }, { ...options, capture: true });
-  form.addEventListener('keydown', () => { pointerFocus = false; }, { ...options, capture: true });
-  updateWorkflowItems();
-  const refreshStatus = () => {
-    if (!bar.isConnected) return;
-    refreshDraftStatus();
-    $('#workflowVisit').textContent = $('#s-date').value + ' · ' + visitLabel($('#s-visit').value);
-    const visit = [fmtDate($('#s-date').value), visitLabel($('#s-visit').value)].join(' · ');
-    $('#workflowSummary').innerHTML = workflowSummaryHTML(cur(), visit);
-    $('.workflow-identity').title = [clientLabel(cur()), cur().ref || cur().id, visit].join(' · ');
-  };
-  form.addEventListener('input', refreshStatus, options);
-  form.addEventListener('change', () => { refreshStatus(); updateWorkflowItems(); }, options);
-  form.addEventListener('focusin', event => {
-    updateWorkflowPath(event.target); editorWorkflow.position = captureEditorPosition();
-    const fromPointer = pointerFocus; pointerFocus = false;
-    requestAnimationFrame(() => {
-      if (!fromPointer && event.target.isConnected && document.activeElement === event.target && event.target.getBoundingClientRect().top < workflowTop()) navigateEditor(event.target, false);
-    });
-  }, options);
-  form.addEventListener('invalid', event => { revealEditorTarget(event.target); navigateEditor(event.target, false); }, { ...options, capture: true });
-  $('#workflowAssessment').addEventListener('change', event => {
-    editorWorkflow.assessment = event.target.value; navigateEditor($('#as-' + event.target.value));
-  }, options);
-  refreshWorkflowBack();
-  $('#workflowBack').addEventListener('click', () => {
-    const previous = editorWorkflow.back;
-    if (previous?.training) { trainingResultForm(previous.training, { focusId: previous.id }); return; }
-    if (previous?.id && document.getElementById(previous.id)) {
-      const target = document.getElementById(previous.id); navigateEditor(target, false);
-      window.scrollTo(0, scrollY + target.getBoundingClientRect().top - Math.max(workflowTop() + 20, previous.offset));
-    }
-    else if (previous) window.scrollTo(0, previous.scroll);
-  }, options);
-  bar.addEventListener('click', event => {
-    const go = event.target.closest('[data-workflow-go]')?.dataset.workflowGo; if (!go) return;
-    let target = ({ interview: $('#s-subj'), copm: $('#as-copm:not([hidden])') || $('#ac-copm'), activity: document.getElementById(editorWorkflow.activity) || form.querySelector('.tx:not([hidden])') || $('#remediation'), response: $('#sessionResponse'), reasoning: $('#clinicalLinks'), plan: $('#s-plan') })[go];
-    if (go === 'pre' || go === 'post') {
-      const item = $('#as-' + editorWorkflow.assessment), phase = go === 'pre' ? 'pre' : 'post';
-      if (item) {
-        editorWorkflow.back = captureEditorPosition() || { scroll: scrollY }; refreshWorkflowBack();
-        navigateEditor(item, false); assessmentResultForm(editorWorkflow.assessment, { phase }); return;
-      } else target = $('#assessList');
-    }
-    navigateEditor(target);
-  }, options);
-  form.addEventListener('click', async event => {
-    if (!form.isConnected || !editing || view !== 'edit') return;
-    if (event.target.closest('#useSubjectiveProblem')) {
-      if (savingSession || savingItems) return;
-      editing = collectSession();
-      if (!editing.subjective.trim()) { toast(ui('先填寫主觀描述，再建立問題連結。')); navigateEditor($('#s-subj')); return; }
-      editing.clinicalLinks ||= [];
-      let link = editing.clinicalLinks.find(link => link.subjectiveRef);
-      if (!link) {
-        if (editing.clinicalLinks.length >= 100) { toast(ui('症狀連結最多 100 項。')); return; }
-        link = { id: uid('cl'), category: 'functional', symptom: editing.subjective, subjectiveRef: true, reasoning: '', peo: [], evidence: [], evidenceNotes: '', interventions: [], interventionNotes: '' };
-        editing.clinicalLinks.push(link);
-      }
-      dirty = true; renderClinicalLinks(editing);
-      navigateEditor([...form.querySelectorAll('[data-clinical-link]')].find(row => row.dataset.id === link.id)?.querySelector('[data-clinical="reasoning"]'));
-      refreshStatus(); return;
-    }
-    const unlink = event.target.closest('[data-unlink-subjective]');
-    if (unlink) {
-      if (savingSession || savingItems) return;
-      editing = collectSession();
-      const link = editing.clinicalLinks.find(link => link.id === unlink.dataset.unlinkSubjective);
-      if (link) delete link.subjectiveRef;
-      dirty = true; renderClinicalLinks(editing); refreshStatus(); return;
-    }
-    const clear = event.target.closest('[data-workflow-clear]');
-    if (clear) {
-      if (savingSession || savingItems) return;
-      const item = document.getElementById(clear.dataset.workflowClear), id = item.dataset.id || item.id.slice(3);
-      const recordKey = workflowKey();
-      editing = collectSession();
-      if (item.classList.contains('as') && Object.values(editing.assess).some(data => data.resultRef?.item === id)) { toast(ui('此結果正被其他項目引用，請先取消引用。')); return; }
-      const label = item.querySelector('.as-head b, .tx-head').textContent;
-      if (!await ask(ui('清除 {0} 的本次結果與備註？項目設定與其他病歷不變。', label), ui('清除結果'))) return;
-      if (!editing || view !== 'edit' || savingSession || savingItems || workflowKey() !== recordKey) return;
-      if (item.classList.contains('as')) delete editing.assess[id];
-      else if ((editing.clinicalLinks || []).some(link => link.interventions.includes(trainingLinkId(id)))) editing.training[id] = { on: true };
-      else delete editing.training[id];
-      dirty = true; renderEditor();
-      navigateEditor(document.getElementById((item.classList.contains('as') ? 'ac-' : 'tx-') + id + (item.classList.contains('as') ? '' : '-on')), false);
-    }
-  }, options);
-  let frame = null;
-  window.addEventListener('scroll', () => {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = null; if (!bar.isConnected) return;
-      syncCompact();
-      const line = workflowTop() + 20;
-      const nodes = [...form.querySelectorAll('.soap-sec, .as:not([hidden]), .tx:not([hidden]), .short-stage, .run, .clinical-link')].filter(node => {
-        const rect = node.getBoundingClientRect(); return rect.top <= line && rect.bottom > line && node.getClientRects().length;
-      });
-      const active = document.activeElement;
-      const activeRect = form.contains(active) ? active.getBoundingClientRect() : null;
-      if (activeRect && activeRect.top >= workflowTop() && activeRect.bottom <= innerHeight) updateWorkflowPath(active);
-      else if (nodes.length) updateWorkflowPath(nodes.at(-1));
-      if (form.contains(active) && active.id) editorWorkflow.position = { id: active.id, offset: active.getBoundingClientRect().top, scroll: scrollY };
-    });
-  }, { ...options, passive: true });
-  workflowResize = new ResizeObserver(() => {
-    if (!bar.isConnected) return;
-    if (bar.getBoundingClientRect().width !== measuredWidth || !bar.classList.contains('is-compact')) measureExpanded();
-    refreshWorkflowGeometry();
-  });
-  workflowResize.observe(bar);
-  updateWorkflowPath($('#s-date'));
-  measureExpanded(); syncCompact();
-  if (position) requestAnimationFrame(() => {
-    if (!bar.isConnected) return;
-    const target = document.getElementById(position.id);
-    if (target && (!document.activeElement || document.activeElement === document.body || !form.contains(document.activeElement))) {
-      revealEditorTarget(target); window.scrollTo(0, scrollY + target.getBoundingClientRect().top - Math.max(workflowTop(), position.offset)); updateWorkflowPath(target);
-    }
-  });
+  const target = element.matches('input, select, textarea, button') ? element : element.querySelector('input:not(:disabled), select:not(:disabled), textarea:not(:disabled)') || element;
+  if (target === element && !target.matches('input, select, textarea, button') && !target.hasAttribute('tabindex')) target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  element.scrollIntoView({ block: 'center' });
 }
 function blankSession() {
   const nums = sessions.map(s => +s.num || 0);
@@ -4908,7 +4622,7 @@ function readAssessmentEntry(item, previous, session) {
   return data;
 }
 let assessmentDialog = null;
-function assessmentResultForm(id, { selecting = false, newItem = false, phase = null } = {}) {
+function assessmentResultForm(id, { selecting = false, newItem = false } = {}) {
   if (!editing || view !== 'edit' || savingItems || savingSession || $('#layer').firstChild) return;
   const c = cur(), group = assessmentEditorGroups(c, editing).find(group => group.members.some(item => item.id === id));
   if (!group) return;
@@ -4919,7 +4633,7 @@ function assessmentResultForm(id, { selecting = false, newItem = false, phase = 
     else delete baseline.assess[item.id];
   }
   editing = baseline;
-  const state = { draft: clone(baseline), items: clone(group.members.filter(item => newItem ? item.id === id : selecting || item.id === id || baseline.assess?.[item.id]?.done)), followup: new Map(), key: workflowKey() };
+  const state = { draft: clone(baseline), items: clone(group.members.filter(item => newItem ? item.id === id : selecting || item.id === id || baseline.assess?.[item.id]?.done)), followup: new Map(), key: recordKey() };
   state.draft.assess ||= {};
   for (const item of state.items) state.draft.assess[item.id] = { ...state.draft.assess[item.id], done: true };
   const m = modal(`${patientStripHTML(cur())}<h3>${esc(ui('編輯 {0} 的結果', assessmentTemplateLabel(group.primary)))}</h3>
@@ -4927,7 +4641,7 @@ function assessmentResultForm(id, { selecting = false, newItem = false, phase = 
       <p id="assessment-error" class="clinical-missing" role="alert" hidden></p><div class="row assessment-dialog-actions">
       <button type="button" class="btn" id="assessment-cancel">${ui('取消')}</button><button type="submit" class="btn app-primary" id="assessment-done">${ui('完成填寫')}</button></div></form>`, () => {
     assessmentDialog = null;
-    if (view !== 'edit' || !editing || workflowKey() !== state.key) return;
+    if (view !== 'edit' || !editing || recordKey() !== state.key) return;
     renderEditor();
     const target = $('#as-' + id + ':not([hidden]) [data-action="assessment-edit"]') || $('#ac-' + group.primary.id);
     target?.focus({ preventScroll: true });
@@ -4991,18 +4705,16 @@ function assessmentResultForm(id, { selecting = false, newItem = false, phase = 
         try { await store.saveClient(next); } finally { savingItems = false; state.saving = false; form.inert = false; form.removeAttribute('aria-busy'); m.querySelector('#assessment-done').textContent = ui('完成填寫'); renderCommands(); }
         clients[clients.findIndex(client => client.id === next.id)] = next;
       }
-      if (assessmentDialog !== state || workflowKey() !== state.key) return;
+      if (assessmentDialog !== state || recordKey() !== state.key) return;
       state.draft.assessmentPlan = [...(state.draft.assessmentPlan || []).filter(item => !state.items.some(entry => entry.id === item.id)), ...state.items];
       dirty ||= JSON.stringify(state.draft.assess) !== JSON.stringify(baseline.assess) || state.followup.size > 0 ||
         state.items.some(item => JSON.stringify(item) !== JSON.stringify(assessmentItems(c, baseline).find(previous => previous.id === item.id)));
-      if (newItem) editorWorkflow.assessmentPrimaries.set(assessmentGroupKey(state.items.find(item => item.id === id)), id);
+      if (newItem) assessmentPrimaries.set(assessmentGroupKey(state.items.find(item => item.id === id)), id);
       editing = state.draft; closeModal();
     } catch (err) { error.textContent = ui('結果尚未更新') + ' ' + errorGuidance(err).text; error.hidden = false; showFailure(err, ui('結果尚未更新')); }
   };
   state.draw();
-  const stage = phase && [...m.querySelectorAll('.short-stage')].find(stage => stage.querySelector('legend, summary').textContent === phaseLabel(phase));
-  if (stage?.tagName === 'DETAILS') stage.open = true;
-  (stage?.querySelector('input, select, textarea') || m.querySelector('input, select, textarea') || m.querySelector('#assessment-done')).focus();
+  (m.querySelector('input, select, textarea') || m.querySelector('#assessment-done')).focus();
 }
 function measureForm(id) {
   const state = assessmentDialog, c = cur(), item = state?.items.find(p => p.id === id);
@@ -5198,7 +4910,7 @@ function readTrainingEntry(t, s) {
   return data;
 }
 let trainingDialog = null;
-function trainingResultForm(id, { selecting = false, focusId = null } = {}) {
+function trainingResultForm(id, { selecting = false } = {}) {
   if (!editing || view !== 'edit' || savingItems || savingSession || $('#layer').firstChild) return;
   const c = cur(), item = trainingItems(c, editing).find(t => t.k === id); if (!item) return;
   const baseline = collectSession();
@@ -5206,13 +4918,13 @@ function trainingResultForm(id, { selecting = false, focusId = null } = {}) {
     if (editing.training?.[id]) baseline.training[id] = clone(editing.training[id]); else delete baseline.training[id];
   }
   editing = baseline;
-  const state = { draft: clone(baseline), item, key: workflowKey() };
+  const state = { draft: clone(baseline), item, key: recordKey() };
   state.draft.training[id] = { ...state.draft.training[id], on: true };
   const m = modal(`${patientStripHTML(cur())}<h3>${esc(ui('編輯 {0} 的結果', labelText(item.label)))}</h3><form id="trainingResultForm" class="item-form" novalidate>
     ${trainingEntryHTML(item, state.draft)}<p id="training-notice" class="note" role="status" hidden></p><p id="training-error" class="clinical-missing" role="alert" hidden></p>
     <div class="row training-dialog-actions"><button type="button" class="btn" id="training-cancel">${ui('取消')}</button><button type="submit" class="btn app-primary" id="training-done">${ui('完成')}</button></div></form>`, () => {
     trainingDialog = null;
-    if (view !== 'edit' || !editing || workflowKey() !== state.key) return;
+    if (view !== 'edit' || !editing || recordKey() !== state.key) return;
     renderEditor();
     ($('#tx-summary-' + id + ':not([hidden]) [data-action="training-edit"]') || $('#tx-' + id + '-on'))?.focus({ preventScroll: true });
   });
@@ -5227,7 +4939,6 @@ function trainingResultForm(id, { selecting = false, focusId = null } = {}) {
     if (/^ed-.+-mode$/.test(event.target.id)) rerenderEd();
   });
   form.addEventListener('keydown', event => { if (event.key === 'Enter' && event.target.id === 'tx-' + id + '-new') { event.preventDefault(); addActivity(id); } });
-  form.addEventListener('focusin', event => { updateWorkflowPath(event.target); if (event.target.id && event.target.matches('input, select, textarea')) editorWorkflow.position = editorWorkflow.trainingPosition = { id: event.target.id, training: id }; });
   m.querySelector('#training-cancel').onclick = () => closeModal();
   form.onsubmit = event => {
     event.preventDefault(); const error = m.querySelector('#training-error'); error.hidden = true;
@@ -5240,16 +4951,17 @@ function trainingResultForm(id, { selecting = false, focusId = null } = {}) {
     } catch (err) { error.textContent = ui('結果尚未更新') + ' ' + err.message; error.hidden = false; }
   };
   setupMeasurementReferences(form, state.read);
-  const target = focusId && document.getElementById(focusId);
-  revealEditorTarget(target);
-  (target || form.querySelector('input, select, textarea') || m.querySelector('#training-done')).focus();
+  (form.querySelector('input, select, textarea') || m.querySelector('#training-done')).focus();
 }
 function renderEditor() {
   hideHelp();
   const c = cur(), s = editing;
   applyMeasurementReferences(c, s);
-  const previousPosition = editorWorkflow?.key === workflowKey() ? captureEditorPosition() : null;
-  const previousClinicalOpen = editorWorkflow?.key === workflowKey() ? clinicalLinkOpenState() : new Map();
+  const sameRecord = editorRecordKey === recordKey();
+  const previousClinicalOpen = sameRecord ? clinicalLinkOpenState() : new Map();
+  if (!sameRecord) assessmentPrimaries.clear();
+  editorRecordKey = recordKey();
+  for (const group of assessmentEditorGroups(c, s)) assessmentPrimaries.set(group.key, group.primary.id);
   const assessmentSections = ['short', 'long'].map(period => {
     const groups = ASSESSMENT_FUNCTIONS.map(category => {
       const content = assessHTML(c, s, category, period);
@@ -5267,13 +4979,8 @@ function renderEditor() {
   $('#main').innerHTML = ui`
     <section class="panel patient-banner"><div class="client-title"><h2 translate="no">${esc(clientLabel(c))}</h2><span class="client-ref" translate="no">${esc(c.ref || c.id)}</span></div>
       ${profileDetailsHTML(c, true)}${c.dx ? `<p class="client-diagnosis" title="${esc(c.dx)}"><span class="eyebrow">${ui('診斷')}</span>${esc(c.dx)}</p>` : ''}</section>
-    <div class="editor-head">
-      <h2>${s.id ? ui('編輯復健紀錄') : ui('新增復健紀錄')}</h2>
-      <p class="note save-hint">${store.kind === 'folder' ? ui('儲存到：') + esc(storageName()) + ' / ' + esc(store.folderOf?.(c.id) || safeName(c.ref || c.name || c.id)) + ui('。本次紀錄使用同名的 CSV、PDF 與 TXT。') : ui('瀏覽器模式：儲存後會下載 ZIP，內含個案資料夾與本次 CSV、PDF。若要直接寫入固定資料夾，請使用支援資料夾存取的 Chrome／Edge。')}</p>
-    </div>
     ${carryForwardHTML()}
     ${profileIncompleteHTML(c)}
-    ${editorWorkflowHTML(c, s)}
     <form class="panel soap" id="soapForm" autocomplete="off">
       <datalist id="blockList">${BLOCK_SUGGEST.map(b => `<option value="${esc(labelText(b))}"></option>`).join('')}</datalist>
       <div class="grid">
@@ -5373,7 +5080,7 @@ function renderEditor() {
       if (!t.checked && blockLinkedUntick(trainingLinkId(trainingPick[1]), t, true)) return;
       if (t.checked) { trainingResultForm(trainingPick[1], { selecting: true }); return; }
       dirty = true; editing = collectSession(); renderEditor();
-      $('#workflowNotice').textContent = ui('已取消本次施測；既有結果保留，但不列入報告。'); $('#workflowNotice').hidden = false; return;
+      toast(ui('已取消本次施測；既有結果保留，但不列入報告。')); return;
     }
     dirty = true;
     if (t.id === 's-mode') {
@@ -5389,13 +5096,10 @@ function renderEditor() {
     }
     if (t.id.startsWith('ac-')) {
       editing = collectSession(); renderEditor();
-      $('#workflowNotice').textContent = ui('已取消本次施測；既有結果保留，但不列入報告。'); $('#workflowNotice').hidden = false;
+      toast(ui('已取消本次施測；既有結果保留，但不列入報告。'));
       return;
     }
-    if (!t.checked && (t.id.startsWith('ac-') || /^tx-.*-on$/.test(t.id) || t.dataset.act != null)) {
-      $('#workflowNotice').textContent = t.dataset.act != null ? ui('已取消本次活動；原有表現保留，可再次勾選查看。') : ui('已取消本次施測；既有結果保留，但不列入報告。');
-      $('#workflowNotice').hidden = false;
-    }
+    if (!t.checked && t.dataset.act != null) toast(ui('已取消本次活動；原有表現保留，可再次勾選查看。'));
     if (t.dataset.strategy || t.dataset.clinical === 'interventions') syncClinicalSelections(t);
     if (t.dataset.clinical || /^(ac-|af-)/.test(t.id)) updateClinicalEvidence();
     if (t.dataset.act != null) showActScore(t);
@@ -5415,7 +5119,49 @@ function renderEditor() {
   form.querySelectorAll('.as, .tx').forEach(box => setSectionEnabled(box, !box.hidden));
   renderClinicalLinks(s, previousClinicalOpen);
   updateSym(); updateCopm();
-  setupEditorWorkflow(previousPosition);
+  form.addEventListener('click', async event => {
+    if (!form.isConnected || !editing || view !== 'edit') return;
+    if (event.target.closest('#useSubjectiveProblem')) {
+      if (savingSession || savingItems) return;
+      editing = collectSession();
+      if (!editing.subjective.trim()) { toast(ui('先填寫主觀描述，再建立問題連結。')); focusEditorTarget($('#s-subj')); return; }
+      editing.clinicalLinks ||= [];
+      let link = editing.clinicalLinks.find(link => link.subjectiveRef);
+      if (!link) {
+        if (editing.clinicalLinks.length >= 100) { toast(ui('症狀連結最多 100 項。')); return; }
+        link = { id: uid('cl'), category: 'functional', symptom: editing.subjective, subjectiveRef: true, reasoning: '', peo: [], evidence: [], evidenceNotes: '', interventions: [], interventionNotes: '' };
+        editing.clinicalLinks.push(link);
+      }
+      dirty = true; renderClinicalLinks(editing);
+      focusEditorTarget([...form.querySelectorAll('[data-clinical-link]')].find(row => row.dataset.id === link.id)?.querySelector('[data-clinical="reasoning"]'));
+      queueDraftCopy(); return;
+    }
+    const unlink = event.target.closest('[data-unlink-subjective]');
+    if (unlink) {
+      if (savingSession || savingItems) return;
+      editing = collectSession();
+      const link = editing.clinicalLinks.find(link => link.id === unlink.dataset.unlinkSubjective);
+      if (link) delete link.subjectiveRef;
+      dirty = true; renderClinicalLinks(editing); queueDraftCopy(); return;
+    }
+    const clear = event.target.closest('[data-workflow-clear]');
+    if (clear) {
+      if (savingSession || savingItems) return;
+      const item = document.getElementById(clear.dataset.workflowClear), id = item.dataset.id || item.id.slice(3);
+      const key = recordKey();
+      editing = collectSession();
+      if (item.classList.contains('as') && Object.values(editing.assess).some(data => data.resultRef?.item === id)) { toast(ui('此結果正被其他項目引用，請先取消引用。')); return; }
+      const label = item.querySelector('.as-head b, .tx-head').textContent;
+      if (!await ask(ui('清除 {0} 的本次結果與備註？項目設定與其他病歷不變。', label), ui('清除結果'))) return;
+      if (!editing || view !== 'edit' || savingSession || savingItems || recordKey() !== key) return;
+      if (item.classList.contains('as')) delete editing.assess[id];
+      else if ((editing.clinicalLinks || []).some(link => link.interventions.includes(trainingLinkId(id)))) editing.training[id] = { on: true };
+      else delete editing.training[id];
+      dirty = true; renderEditor();
+      focusEditorTarget(document.getElementById((item.classList.contains('as') ? 'ac-' : 'tx-') + id + (item.classList.contains('as') ? '' : '-on')));
+    }
+  });
+  form.addEventListener('invalid', event => focusEditorTarget(event.target), true);
   setupMeasurementReferences();
   updateClinicalConsistency();
   queueDraftCopy();
@@ -6952,10 +6698,10 @@ document.addEventListener('click', async e => {
   else if (a === 'tab') { view = b.dataset.tab; renderMain(); }
   else if (a === 'new-session') {
     if (missingProfileFields(c).length) { clientForm(c); toast(ui('請先補齊必填基本資料。')); return; }
-    editorWorkflow = null; dirty = false; editing = blankSession(); beginDraftSession(editing); view = 'edit'; renderMain(); window.scrollTo(0, 0);
+    editorRecordKey = null; dirty = false; editing = blankSession(); beginDraftSession(editing); view = 'edit'; renderMain(); window.scrollTo(0, 0);
   }
   else if (a === 'open-session') {
-    editorWorkflow = null;
+    editorRecordKey = null;
     editing = clone(sessions.find(s => s.id === b.dataset.id));
     editing.sym = shapeSym(Array.isArray(editing.sym) ? editing.sym : [], editing.visit || 'treatment');
     editing.visit = editing.visit || 'treatment';
@@ -7121,7 +6867,7 @@ async function finishBoot({ offerRecovery = true } = {}) {
   closeCommandMenu();
   renderStorageStatus();
   if (store.kind === 'folder') { await loadCopyHandle(); renderCopyBtn(); }
-  clearTimeout(draftTimer); workflowEvents?.abort(); workflowResize?.disconnect();
+  clearTimeout(draftTimer);
   dirty = false; editing = null; view = 'dashboard';
   clients = []; sessions = []; curId = null;
   closeClientSearch();

@@ -48,7 +48,7 @@ async function matchEditor(page) {
     .map(item => ({ id: item.id, label: assessmentTemplateLabel(item), key: assessmentGroupKey(item) })));
   await page.evaluate(() => {
     editing = { date: today(), visit: 'baseline', sym: [], assess: {}, training: {} };
-    editorWorkflow = null; dirty = false; view = 'edit'; renderMain(); window.scrollTo(0, 0);
+    dirty = false; view = 'edit'; renderMain(); window.scrollTo(0, 0);
   });
   const editor = await page.locator('.assessment-period').evaluateAll(periods => periods.map(period => ({
     period: period.id.slice('assess-'.length), label: period.querySelector(':scope > .spread > h3').textContent,

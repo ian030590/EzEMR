@@ -80,12 +80,11 @@ const { openAssessment, completeAssessment } = require('./lib/assessments.cjs');
         assert.equal(await page.locator('[data-run="rr1"]').count(), 1, 'A referenced run cannot be removed until its activity source is detached');
         await page.locator('[data-open-result-run="rr1"]').click();
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-        const navigation = await page.evaluate(() => ({ path: document.querySelector('#workflowPath').textContent, active: document.activeElement.id,
+        const navigation = await page.evaluate(() => ({ active: document.activeElement.id,
           run: document.activeElement.closest('.run')?.dataset.run, top: document.querySelector('[data-run="rr1"] .run-head').getBoundingClientRect().top,
           bottom: document.querySelector('[data-run="rr1"] .run-head').getBoundingClientRect().bottom, bar: document.querySelector('.modal').getBoundingClientRect().top, viewport: innerHeight }));
         assert.equal(navigation.run, 'rr1', 'Source jump keeps focus in the source run after pending focus events');
         assert.ok(navigation.top >= navigation.bar - 1 && navigation.bottom <= navigation.viewport, JSON.stringify(navigation));
-        assert.match(navigation.path, locale === 'en' ? /Fixation/ : /凝視/, JSON.stringify(navigation));
         await page.locator('#rn-rr1-0').fill('80.5');
         assert.equal(await scoreInput.inputValue(), '80.5%');
         await source.selectOption('');

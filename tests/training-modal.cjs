@@ -88,7 +88,6 @@ async function main() {
         await page.locator(`[data-action="run-del"][data-id="${run}"]`).click(); assert.equal(await page.locator('.run').count(), 1);
         await page.locator(`[data-open-result-run="${run}"]`).click();
         assert.equal(await page.locator(':focus').evaluate(node => node.closest('.run')?.dataset.run), run);
-        assert.match(await page.locator('#workflowPath').textContent(), locale === 'en' ? /Intervention and plan/ : /介入與計畫/);
         await page.locator('#tx-ocular-program').fill('Synthetic device'); await page.locator('#tx-ocular-dur').fill('0'); await page.locator('#tx-ocular-diff').fill('0');
         await page.locator('#tx-ocular-notes').fill('Committed 原文\nSecond line');
         assert.equal(await page.evaluate(() => collectSession().training.ocular?.notes), undefined, 'Open dialog stays outside the committed record');
@@ -112,8 +111,6 @@ async function main() {
         assert.equal(await page.evaluate(() => collectSession().training.ocular.notes), committed.ocular.notes);
         assert.doesNotMatch(await page.evaluate(() => noteText(cur(), collectSession())), /Committed 原文/);
         await openTraining(page, 'ocular'); assert.equal(await page.locator('#tx-ocular-notes').inputValue(), committed.ocular.notes); await completeTraining(page);
-        if (await page.locator('#workflowSections').isVisible() && await page.locator('#workflowSections').getAttribute('aria-expanded') === 'false') await page.locator('#workflowSections').click();
-        await page.locator('[data-workflow-go="activity"]').click(); assert.equal(await page.locator('#trainingResultForm').isVisible(), true); await completeTraining(page);
         for (const theme of ['light', 'dark']) for (const width of [320, 640, 768, 1280]) {
           await page.setViewportSize({ width, height: 900 }); await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
           await openTraining(page, 'ocular');
@@ -171,7 +168,7 @@ async function main() {
         await completeTraining(page);
         assert.equal(await page.evaluate(() => { const s = collectSession(); return JSON.stringify(readRecordCSV(sessionCSV(cur(), s)).session.training) === JSON.stringify(s.training); }), true);
         assert.deepEqual(errors, []); assert.deepEqual(outbound, []);
-        console.log(`PASS: ${locale}: rehabilitation dialog transactions, shared report text, activities/cards/EyeDot, reference guards/jump, workflow, draft recovery, CSV/reopen, keyboard, themes, responsive and offline`);
+        console.log(`PASS: ${locale}: rehabilitation dialog transactions, shared report text, activities/cards/EyeDot, reference guards/jump, draft recovery, CSV/reopen, keyboard, themes, responsive and offline`);
       } finally { await context.close(); }
     }
   } finally { await browser.close(); }
